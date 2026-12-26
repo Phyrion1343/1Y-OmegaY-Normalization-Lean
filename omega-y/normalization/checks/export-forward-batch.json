@@ -1,0 +1,320 @@
+{
+  "format": "1Y-omegaY-conversion-v1",
+  "rule": "weak magma",
+  "mode": "1-Y",
+  "records": [
+    {
+      "from": "1-Y",
+      "to": "ω-Y",
+      "input": "1,5",
+      "one": "1,5",
+      "omega": "1,3,10,37",
+      "output": "1,3,10,37",
+      "sourceForm": "1,5",
+      "standard": true,
+      "height": 3,
+      "heights": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "path": {
+        "seed": "1,4",
+        "deletions": 0,
+        "rounds": [
+          {
+            "column": 2,
+            "root": 1,
+            "copies": 3,
+            "take": 4,
+            "trim": 0,
+            "from": "37",
+            "to": "37",
+            "lowerings": "0"
+          }
+        ]
+      },
+      "stats": {
+        "probes": 1,
+        "edits": 2,
+        "peak": 3,
+        "rounds": 1,
+        "fast": 0
+      },
+      "history": [
+        {
+          "kind": "seed",
+          "take": 4,
+          "probes": 1,
+          "seed": "5"
+        }
+      ],
+      "readSteps": 2,
+      "inputSteps": 0,
+      "rankImage": "1,5",
+      "verification": {
+        "input": {
+          "status": "yes",
+          "trim": 0,
+          "rounds": [
+            {
+              "column": 2,
+              "root": 1,
+              "copies": 3,
+              "reach": 4,
+              "trim": 0,
+              "lowerings": "1",
+              "value": "4"
+            }
+          ],
+          "calls": 3,
+          "nodes": 34
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 20,
+          "calls": 1
+        },
+        "matched": 2
+      }
+    },
+    {
+      "from": "1-Y",
+      "to": "ω-Y",
+      "input": "1,4",
+      "one": "1,4",
+      "omega": "1,3,10",
+      "output": "1,3,10",
+      "sourceForm": "1,4",
+      "standard": true,
+      "height": 2,
+      "heights": [
+        0,
+        1,
+        2
+      ],
+      "path": {
+        "seed": "1,4",
+        "deletions": 0,
+        "rounds": [
+          {
+            "column": 2,
+            "root": 1,
+            "copies": 2,
+            "take": 3,
+            "trim": 0,
+            "from": "10",
+            "to": "10",
+            "lowerings": "0"
+          }
+        ]
+      },
+      "stats": {
+        "probes": 1,
+        "edits": 1,
+        "peak": 2,
+        "rounds": 1,
+        "fast": 0
+      },
+      "history": [
+        {
+          "kind": "seed",
+          "take": 3,
+          "probes": 1,
+          "seed": "4"
+        }
+      ],
+      "readSteps": 1,
+      "inputSteps": 0,
+      "rankImage": "1,4",
+      "verification": {
+        "input": {
+          "status": "yes",
+          "trim": 0,
+          "rounds": [
+            {
+              "column": 2,
+              "root": 1,
+              "copies": 2,
+              "reach": 3,
+              "trim": 0,
+              "lowerings": "1",
+              "value": "4"
+            }
+          ],
+          "calls": 2,
+          "nodes": 14
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 10,
+          "calls": 1
+        },
+        "matched": 2
+      }
+    },
+    {
+      "from": "1-Y",
+      "to": "ω-Y",
+      "input": "∅",
+      "one": "∅",
+      "omega": "∅",
+      "output": "∅",
+      "sourceForm": "∅",
+      "standard": true,
+      "height": 0,
+      "heights": [],
+      "path": {
+        "seed": "1,2",
+        "deletions": 2,
+        "rounds": []
+      },
+      "stats": {
+        "probes": 0,
+        "edits": 0,
+        "peak": 0,
+        "rounds": 1,
+        "fast": 0
+      },
+      "history": [
+        {
+          "kind": "same",
+          "take": 0,
+          "probes": 0
+        }
+      ],
+      "readSteps": 0,
+      "inputSteps": 0,
+      "rankImage": "∅",
+      "verification": {
+        "input": {
+          "status": "yes",
+          "trim": 2,
+          "rounds": [],
+          "calls": 0,
+          "nodes": 0
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 0,
+          "calls": 0
+        },
+        "matched": 0
+      }
+    },
+    {
+      "from": "1-Y",
+      "to": "ω-Y",
+      "input": "1,3,4,3",
+      "one": "1,3,4,3",
+      "omega": "1,3,4,3",
+      "output": "1,3,4,3",
+      "sourceForm": "1,3,4,3",
+      "standard": true,
+      "height": 1,
+      "heights": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "path": {
+        "seed": "1,4",
+        "deletions": 0,
+        "rounds": [
+          {
+            "column": 2,
+            "root": 1,
+            "copies": 2,
+            "take": 3,
+            "trim": 0,
+            "from": "10",
+            "to": "5",
+            "lowerings": "5"
+          },
+          {
+            "column": 3,
+            "root": 1,
+            "copies": 1,
+            "take": 4,
+            "trim": 0,
+            "from": "7",
+            "to": "4",
+            "lowerings": "3"
+          },
+          {
+            "column": 4,
+            "root": 2,
+            "copies": 1,
+            "take": 4,
+            "trim": 1,
+            "from": "3",
+            "to": "3",
+            "lowerings": "0"
+          }
+        ]
+      },
+      "stats": {
+        "probes": 0,
+        "edits": 0,
+        "peak": 0,
+        "rounds": 1,
+        "fast": 0
+      },
+      "history": [
+        {
+          "kind": "same",
+          "take": 4,
+          "probes": 0
+        }
+      ],
+      "readSteps": 0,
+      "inputSteps": 0,
+      "rankImage": "1,3,4,3",
+      "verification": {
+        "input": {
+          "status": "yes",
+          "trim": 1,
+          "rounds": [
+            {
+              "column": 2,
+              "root": 1,
+              "copies": 2,
+              "reach": 2,
+              "trim": 0,
+              "lowerings": "1",
+              "value": "4"
+            },
+            {
+              "column": 3,
+              "root": 1,
+              "copies": 1,
+              "reach": 3,
+              "trim": 0,
+              "lowerings": "5",
+              "value": "5"
+            },
+            {
+              "column": 4,
+              "root": 2,
+              "copies": 1,
+              "reach": 4,
+              "trim": 0,
+              "lowerings": "3",
+              "value": "4"
+            }
+          ],
+          "calls": 4,
+          "nodes": 35
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 31,
+          "calls": 3
+        },
+        "matched": 2
+      }
+    }
+  ]
+}

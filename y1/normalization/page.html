@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1-Y 标准化器</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="return" viewBox="0 0 24 24"><path d="M20 5v7a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.7 2.7 0 1 1 4 2.4c-1.2.7-1.3 1.1-1.3 2.3m0 2.8h.01"/></symbol>
+</svg>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 52 48" aria-hidden="true">
+        <g fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke="#236c60" d="M6 37 25 21v16L45 21v16"/>
+          <path stroke="#e08a3c" d="M25 21 45 5v16"/>
+        </g>
+        <g fill="#174c45"><circle cx="6" cy="37" r="3.7"/><circle cx="25" cy="37" r="3.7"/><circle cx="45" cy="37" r="3.7"/><circle cx="25" cy="21" r="3.7"/><circle cx="45" cy="21" r="3.7"/></g>
+        <circle cx="45" cy="5" r="3.7" fill="#e08a3c"/>
+      </svg>
+      <h1>1-Y 标准化器</h1><span class="edition">离线版</span>
+    </div>
+    <button id="helpBtn" class="textBtn"><svg class="ico"><use href="#help"/></svg>使用说明</button>
+  </header>
+  <p class="lead">按带提升的规则，寻找从 <code>(1,n)</code> 可达的同秩标准式。</p>
+  <section id="work" class="sheet">
+    <div class="left">
+      <div class="line"><label for="input" class="title">原序列</label>
+        <div class="seg" role="group" aria-label="输入方式">
+          <button type="button" aria-pressed="true" id="one">单条</button>
+          <button type="button" aria-pressed="false" id="many">批量</button>
+        </div>
+      </div>
+      <textarea id="input" rows="3" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="hint">1,3,5,8</textarea>
+      <div class="line hint"><span id="hint">以 1 开头，逗号或空格分隔，空式写 ∅</span><button class="textBtn" id="clear">清空</button></div>
+      <div class="row examples"><span>示例</span><button data-s="1,3,5,8">1,3,5,8</button><button data-s="1,2,5,7">1,2,5,7</button><button data-s="1,3,4,3">1,3,4,3</button><button data-s="1,4,16,24,72,23,5">多层分列</button></div>
+      <div class="row methods">
+        <button id="run" class="primary">标准化 <svg class="ico"><use href="#right"/></svg></button>
+        <button id="stop" class="secondary" hidden>停止</button>
+        <span id="key" class="small">Ctrl + Enter</span>
+        <button id="configBtn" class="textBtn">计算设置</button>
+      </div>
+    </div>
+    <div class="right">
+      <div class="line"><h2 class="title" id="outLabel">标准式</h2><span id="status" role="status" class="badge">等待输入</span></div>
+      <div id="answer" aria-live="polite" aria-labelledby="outLabel"></div>
+      <div id="meta" class="row"></div>
+      <div id="note"></div>
+      <div id="actions" class="row">
+        <button id="copyBtn" class="secondary" disabled><svg class="ico"><use href="#copy"/></svg>复制结果</button>
+        <button id="fillBtn" class="textBtn" disabled><svg class="ico"><use href="#return"/></svg>填回输入</button>
+        <button id="saveBtn" class="textBtn" title="保存 JSON 计算记录" disabled><svg class="ico"><use href="#down"/></svg>记录</button>
+        <button id="leanBtn" class="textBtn" title="导出可交给 Lean 内核检查的证明文件" disabled><svg class="ico"><use href="#down"/></svg>Lean 文件</button>
+      </div>
+    </div>
+  </section>
+  <section id="inspect" class="sheet" hidden>
+    <div class="tabbar">
+      <div class="tabs" role="group" aria-label="检查计算">
+        <button id="changes" aria-pressed="true">改写过程</button>
+        <button id="route" aria-pressed="false">生成路径</button>
+        <button id="equality" aria-pressed="false">同秩检查</button>
+      </div>
+      <span id="proofState"></span>
+    </div>
+    <div id="detail"></div>
+  </section>
+  <footer><span>数据只在本机计算。</span><span>Lean 4 已验证标准化算法。本页使用独立的 JavaScript 实现。</span></footer>
+</main>
+<dialog id="settings">
+  <form method="dialog">
+    <div class="line"><h2>计算设置</h2><button class="close textBtn" aria-label="关闭" formnovalidate value="cancel">×</button></div>
+    <label>中间式列数上限<input id="columns" type="number" min="2" max="5000" value="640" required></label>
+    <label>每条输入的改写上限<input id="steps" type="number" min="1" max="50000000" value="250000" required></label>
+    <label>保留前几步的中间式<input id="trace" type="number" min="0" max="500" value="40" required></label>
+    <label class="tick"><input id="base" type="checkbox">关闭加速，始终取首次越界处的最短周期</label>
+    <label class="tick"><input id="thorough" type="checkbox">逐步重建数值和祖先关系，速度较慢</label>
+    <p>达到上限会明确停止并提示。较长的中间式需要更多内存。一次计算多条输入时不保存中间式。</p>
+    <div class="line"><button type="button" class="textBtn" id="defaults">恢复默认</button><button value="ok" class="primary">确定</button></div>
+  </form>
+</dialog>
+<dialog id="guide">
+  <div class="line"><h2>如何读结果</h2><button class="close textBtn" aria-label="关闭" id="guideClose">×</button></div>
+  <h3>输入与输出</h3>
+  <p>非空序列须以 1 开头，之后各项均为正整数，可用中英文逗号或空格分隔。批量模式每行一式，空行跳过。用 ∅ 表示空式。</p>
+  <p>1-Y 采用继承的祖先关系和轮廓提升。这里的标准式是种子 (1,n) 及其经有限次展开可达的序列，n ≥ 2。已经标准的输入保持原样。</p>
+  <h3>改写过程</h3>
+  <p>从某个前缀出发定位第一个超过其展开的列，再向前投影。默认先收回可识别的完整虚拟副本，或处理已核对可达条件的靠右位置。加速阶段结束后，在首次越界处选取最短周期。遇到提升的参考行时，要回到相应的轮廓行。必要时保留旧分支，或插入新列来分开后段的引用。收回前的基本列等于收回后基本列去掉首项的部分，两式同秩。</p>
+  <h3>生成路径</h3>
+  <p>从列出的种子出发。每轮按指定次数复制坏部，删去多余尾项，再按需把末值每次减 1。删除一项用零份展开。减 1 用一份展开并截回原长度。列号从 1 起，层号从 0 起。</p>
+  <h3>同秩检查</h3>
+  <p>对非空式 X、Y，若一个固定的非负整数 d 满足 X[1] = Y[1+d] 且 X[2] = Y[2+d]，那么对每个 n 都有 X[n] = Y[n+d]，所以两式同秩。页面会尝试这个判据，也会先去掉两边共有的末尾 1。判据是充分条件，未通过时不能据此判定两式异秩。</p>
+  <h3>验证范围</h3>
+  <p>同秩指实际展开树的良基秩相等，空式秩为 0，非空式的秩为所有一步后继的秩各加 1 后取上确界。页面用独立的原版山脉展开器复查可处理的路径。超出其预算时标为仅祖先表检查。生成路径只证明输出可达，不能单独证明输入与输出同秩。</p>
+  <p>Lean 4 已证明可执行算法对每个合法输入都停机，返回唯一的同秩标准式。主定理见 <code>Y1Normalization.lean</code> 中的 <code>normalization</code>。大整数版按区间采样求和，与逐层计算等价，见 <code>AlgoLarge.lean</code> 中的 <code>normalizeLarge_eq</code>。本页使用独立的 JavaScript 实现，浏览器代码本身没有经过 Lean 内核验证。计算上限只限制本次运行。</p>
+  <h3>用 Lean 复核本次结果</h3>
+  <p>点“Lean 文件”保存 <code>Y1Cases.lean</code>。它为每条输入写出一个具体定理，断言输出标准、与原式同秩且等于标准化算法的结果。将文件放在配套源码包的根目录。首次运行 <code>lake build</code>，随后执行下方命令。</p>
+  <p class="exampleCmd"><code>lake env lean -s 65536 Y1Cases.lean</code></p>
+  <p>Lean 会按文件里的输入和步数重新计算，并由内核核对输出。导出时网页尚未运行 Lean。单个大数、较长的式子或大量步骤可能超过内核归约的资源限制，这时可另用下方的记录复核器。</p>
+  <h3>核对路径和过程</h3>
+  <p>点“记录”保存 JSON 文件。把它放在配套源码包的根目录，完成首次 <code>lake build</code> 后，在该目录运行下方命令。若保存时改过文件名，替换最后的文件名即可。</p>
+  <p class="exampleCmd"><code>lake env lean -s 65536 --run y1/normalization/cli/Main.lean --record "1-Y标准化记录.json"</code></p>
+  <p>复核器会重新计算标准式，核对保存的中间式、总步数、最大列数和生成路径。若页面给出两组展开等式，还会复算这两组等式。批量记录中任一条未完成或不一致，复核器都会报告所在条目。</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="text/plain" id="core">/* WORKER */</script>
+<script>/* UI */</script>
+</body>
+</html>

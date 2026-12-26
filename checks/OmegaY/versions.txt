@@ -1,0 +1,23 @@
+Lean 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6 (Windows x86_64).
+The build used local package directories with the revisions pinned in lake-manifest.json.
+plausible was checked against git. For the eight source archives the comparison covers
+Lean files, lean-toolchain and lakefile.toml where present. CRLF and LF are identified.
+Archive fingerprints are SHA-256 of the local archives. They are provided for reference.
+
+plausible clean b1c4a69a7e247ab7df20460212001673d74f08c0
+LeanSearchClient 10 source files absent 0 [] differ 0 [] extra 0 []
+  commit 0498c7c070c143a3bf7379f4d99a2c63bb9d9715 archive 671b02a9357028a95c1c7861b775a65d838e3c09c5778855b165cd3e2f41b9ba
+importGraph 39 source files absent 0 [] differ 0 [] extra 0 []
+  commit 18a90119a5d316358fde6c86e0ca24e59212e32c archive 7fbae98021e2d7ff51e863290155017f44612bdd560ff0d7e6857741668b2462
+proofwidgets 47 source files absent 0 [] differ 0 [] extra 0 []
+  commit b1436dc749e722c9920036b52cdc43b3451d0b69 archive 2a114ad245567644bc58fc0222c992aa6ad13e023e38bbb48f5f2818fbe7b54e
+aesop 252 source files absent 0 [] differ 0 [] extra 0 []
+  commit 57d3325be72a842920813bcb40f96a6f7393c185 archive 3932e866b421737740fc338d8c0d6d0aaea202c36470b4c8267ff574c0d12627
+Qq 30 source files absent 0 [] differ 0 [] extra 0 []
+  commit ee41917ae11d38479fb8fb24745f7ca4bf0a784d archive 46aa40a3df1422d648f4a1d99f8b79018f57dc101ee24b501ca8a3b4962d01fd
+batteries 256 source files absent 0 [] differ 0 [] extra 0 []
+  commit 2c810760f0a0c4536b397dbe30ca9b2f2f467366 archive 03a294b567cfd30f5850fa7f0e45406ade4684586d251ee33e02e56a9f44f902
+Cli 7 source files absent 0 [] differ 0 [] extra 0 []
+  commit da07ca808b6718cb2aed14dba154e5a08b8f8ecf archive 8eff0100e360f2ce68176f5ec598f3b50a808b1694946cfc80153e35b881eb9f
+mathlib 8812 source files absent 0 [] differ 0 [] extra 0 []
+  commit eba3d887fc52c98627f4b81507c0efc3096e91b9 archive 4e3cdbcf79835eadae53699d6914de1357c575ec3e4cb52e9de4db4149e23532

@@ -1,0 +1,149 @@
+{
+  "format": "1Y-omegaY-conversion-v1",
+  "rule": "weak magma",
+  "mode": "ω-Y",
+  "records": [
+    {
+      "input": "1,1,4",
+      "from": "ω-Y",
+      "outside": true,
+      "notice": "超出对应范围。第 3 列含有达到 ω² 或更高的行，无法转换到 1-Y。"
+    },
+    {
+      "from": "ω-Y",
+      "to": "1-Y",
+      "input": "1,2,5",
+      "one": "1,3",
+      "omega": "1,3",
+      "output": "1,3",
+      "sourceForm": "1,3",
+      "standard": false,
+      "height": 1,
+      "heights": [
+        0,
+        1
+      ],
+      "path": {
+        "seed": "1,4",
+        "deletions": 0,
+        "rounds": [
+          {
+            "column": 2,
+            "root": 1,
+            "copies": 1,
+            "take": 2,
+            "trim": 0,
+            "from": "3",
+            "to": "3",
+            "lowerings": "0"
+          }
+        ]
+      },
+      "stats": {
+        "probes": 0,
+        "edits": 0,
+        "peak": 0,
+        "rounds": 1,
+        "fast": 0
+      },
+      "history": [
+        {
+          "kind": "same",
+          "take": 2,
+          "probes": 0
+        }
+      ],
+      "readSteps": 0,
+      "inputSteps": 1,
+      "rankImage": "1,3",
+      "verification": {
+        "input": {
+          "status": "no",
+          "at": 3,
+          "expected": "4",
+          "found": "5",
+          "rounds": [
+            {
+              "column": 2,
+              "root": 1,
+              "copies": 2,
+              "reach": 2,
+              "trim": 0,
+              "lowerings": "1",
+              "value": "3"
+            }
+          ],
+          "calls": 2,
+          "nodes": 9
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 4,
+          "calls": 1
+        },
+        "matched": 2
+      }
+    },
+    {
+      "input": "1,3,10,38",
+      "from": "ω-Y",
+      "outside": true,
+      "notice": "超出对应范围。第 4 列含有达到 ω² 或更高的行，无法转换到 1-Y。"
+    },
+    {
+      "input": "1,4",
+      "from": "ω-Y",
+      "outside": true,
+      "notice": "超出对应范围。第 2 列含有达到 ω² 或更高的行，无法转换到 1-Y。"
+    },
+    {
+      "from": "ω-Y",
+      "to": "1-Y",
+      "input": "∅",
+      "one": "∅",
+      "omega": "∅",
+      "output": "∅",
+      "sourceForm": "∅",
+      "standard": true,
+      "height": 0,
+      "heights": [],
+      "path": {
+        "seed": "1,2",
+        "deletions": 2,
+        "rounds": []
+      },
+      "stats": {
+        "probes": 0,
+        "edits": 0,
+        "peak": 0,
+        "rounds": 1,
+        "fast": 0
+      },
+      "history": [
+        {
+          "kind": "read",
+          "take": 0,
+          "probes": 0
+        }
+      ],
+      "readSteps": 0,
+      "inputSteps": 0,
+      "rankImage": "∅",
+      "verification": {
+        "input": {
+          "status": "yes",
+          "trim": 2,
+          "rounds": [],
+          "calls": 0,
+          "nodes": 0
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 0,
+          "calls": 0
+        },
+        "matched": 0
+      }
+    }
+  ]
+}

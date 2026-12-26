@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f7f3">
+<title>ω-Y 标准化器</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5H5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5l7 7-7 7"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.4 1.1-2 1.4-2 2.8m0 2.5v.25"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<header><div class="wrap row">
+ <div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M2 26 12 15v11L29 5v21M12 15 29 13"/><g fill="currentColor"><circle cx="2.5" cy="26" r="2.2"/><circle cx="12" cy="15" r="2.6"/><circle cx="12" cy="26" r="2.6"/><circle cx="29" cy="5" r="2.6"/><circle cx="29" cy="26" r="2.6"/></g></svg><span>山脉序列</span></div>
+ <div class="row headRight"><span class="offline"><b></b>离线计算</span><button id="helpBtn" class="quiet"><svg class="ico"><use href="#help"/></svg>使用说明</button></div>
+</div></header>
+<main class="wrap">
+<section class="intro">
+ <div><h1><span>ω-Y</span> 标准化器</h1>
+ <p id="introText">采用 weak magma 规则，用原山脉复核生成路径。</p></div>
+ <div class="plot"><!-- PLOT --></div>
+</section>
+<section class="work" aria-label="标准化">
+ <div class="source">
+  <div class="row"><label for="input" id="label">输入序列</label><div class="sourceTools"><select id="policy" aria-label="改写策略" title="改写策略"><option value="fast">快捷改写</option><option value="core">最短周期</option><option value="both">双路对照</option></select><button class="link" id="clear">清空</button></div></div>
+  <div id="modes" hidden></div>
+  <div class="field">
+   <textarea id="input" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="以 1 开头，每行一式。空式请写 ∅" aria-describedby="tips">1,4,5,10,4</textarea>
+   <button class="primary" id="go"><span id="goLabel">标准化</span><svg class="ico"><use href="#arrow"/></svg></button>
+  </div>
+  <div class="row tips" id="tips"><span id="tipText">逗号或空格分隔，支持多行批量输入</span><span class="keys">Enter 计算　Shift + Enter 换行</span></div>
+  <div class="examples" id="samples" aria-label="载入示例"></div>
+ </div>
+ <div class="target" id="target" data-state="blank">
+  <div class="row"><div class="outputLabel"><h2 id="outputLabel">标准式</h2><span id="state"></span></div>
+   <div class="actions"><button class="secondary" id="copyBtn" disabled><svg class="ico"><use href="#copy"/></svg><span>复制</span></button>
+    <button class="secondary" id="reuse" disabled><svg class="ico"><use href="#again"/></svg><span>用作输入</span></button></div></div>
+  <output id="answer" aria-live="polite"></output>
+  <div class="row facts"><div id="metrics"></div><span id="check"></span></div>
+ </div>
+</section>
+<div id="progress" hidden role="status"></div>
+<section id="detail" hidden>
+ <div class="tabline">
+  <div id="tabs" role="tablist" aria-label="记录"></div>
+  <button id="export" aria-label="导出记录" class="quiet" title="导出 JSON 记录"><svg class="ico"><use href="#save"/></svg>导出记录</button>
+ </div>
+ <div id="panel" role="tabpanel"></div>
+</section>
+<aside id="scope">Lean 已证明任意合法式的标准化会停机并保秩。本页用原生山脉复核标准性和生成路径。</aside>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">使用说明</h2><button class="quiet" id="guideClose" aria-label="关闭说明"><svg class="ico"><use href="#cross"/></svg></button></div>
+<div id="guideBody">
+ <h3>输入约定</h3><p>合法式是空式 <code>∅</code>，或以 1 开头的正整数列。可以用中英文逗号、空格分隔，也可在整条序列外加一对圆括号或方括号。批量输入时每行一式，忽略空行。</p>
+ <h3>标准式和秩</h3><p>这里采用无提取的 weak magma 版 ω-Y。标准式是从某个 <code>(1,n)</code>（n ≥ 2）经过零次或多次原始展开能够得到的序列。标准化的目标是找出具有相同展开秩的唯一标准式。</p>
+ <h3>改写策略</h3><p>快捷改写会尝试收回完整虚拟副本，或优先处理符合条件的较后失配。最短周期每次处理第一个失配，选择最短控制周期，需要时补入额外末孩子。选“双路对照”可分开查看两份改写记录。试试 <code>1,4,5,8,18,26,21,31,40,69</code>，两路分别走 3 步和 7 步，得到同一标准式。</p>
+ <h3>怎么看记录</h3><p>改写记录给出新旧列号、周期和中间式，列号从 1 开始。地址 <code>1:1/2:0</code> 按尺度从高到低记录根列和跳跃指数。生成路径逐步说明怎样从种子到达结果。复制 0 份即删除末项。单次减一可以通过复制 1 份并截回原长度实现。</p>
+ <h3>复核范围</h3><p>网页另用原山脉程序复算输入的标准性和输出的生成路径。复核超出原山脉的计算上限时会单独显示。Lean 的 <code>Scale.normalization</code> 和 <code>Scale.normalizeFast_spec</code> 已证明两种 Lean 程序都返回唯一同秩标准式。网页以 JavaScript 实现，另有大整数运算优化。双路结果一致和路径复核均是对当前输入的检查，不等于两种语言的程序已逐项形式化对应。</p>
+ <h3>计算与导出</h3><p>数字以任意精度整数计算。批量最多 200 行，每路至多 2,000 列和 10,000 次改写。单式显示前 150 步，批量每式前 20 步。导出 JSON 保留输入、输出、这些改写、生成路径和复核状态。证明包中的 <code>review</code> 命令可以独立检查 JSON 里的输入标准性与输出是否为唯一同秩标准式。此页自带全部计算代码，可断网打开。</p>
+</div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="text/plain" id="workerSource">/* WORKER */</script>
+<script>/* UI */</script>
+</body>
+</html>

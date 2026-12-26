@@ -1,0 +1,2 @@
+Replaying cli.Audit with --fresh
+LeanChecker exit 0 after 429.1570547 seconds.

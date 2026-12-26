@@ -1,0 +1,2 @@
+Replaying OmegaAudit with --fresh
+LeanChecker exit 0 after 540.9722435 seconds.

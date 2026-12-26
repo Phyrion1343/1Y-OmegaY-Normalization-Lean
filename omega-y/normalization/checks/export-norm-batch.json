@@ -1,0 +1,531 @@
+{
+  "format": "omega-Y-normalization-v1",
+  "rule": "weak magma",
+  "mode": "both",
+  "records": [
+    {
+      "input": "1,3,10,38",
+      "output": "1,4",
+      "standard": false,
+      "length": 2,
+      "steps": 2,
+      "peak": 4,
+      "stats": {
+        "fold": 2,
+        "lift": 0,
+        "bridge": 0,
+        "cap": 0,
+        "sibling": 0,
+        "direct": 0,
+        "split": 0,
+        "kept": 0,
+        "spacer": 0,
+        "relative": 0,
+        "shortest": 0
+      },
+      "history": [
+        {
+          "step": 1,
+          "x": 4,
+          "a": 2,
+          "v": 3,
+          "f": 3,
+          "period": 1,
+          "key": "2:2",
+          "kind": "fold",
+          "relative": false,
+          "shortest": false,
+          "spacer": false,
+          "keep": false,
+          "split": null,
+          "before": 4,
+          "after": 3,
+          "result": "1,3,11"
+        },
+        {
+          "step": 2,
+          "x": 3,
+          "a": 1,
+          "v": 2,
+          "f": 2,
+          "period": 1,
+          "key": "1:2",
+          "kind": "fold",
+          "relative": false,
+          "shortest": false,
+          "spacer": false,
+          "keep": false,
+          "split": null,
+          "before": 3,
+          "after": 2,
+          "result": "1,4"
+        }
+      ],
+      "path": {
+        "seed": "1,5",
+        "deletions": 0,
+        "rounds": [
+          {
+            "column": 2,
+            "root": 1,
+            "copies": 1,
+            "take": 2,
+            "trim": 0,
+            "from": "4",
+            "to": "4",
+            "lowerings": "0"
+          }
+        ]
+      },
+      "strategy": "fast",
+      "comparison": {
+        "status": "same",
+        "steps": 1,
+        "peak": 4,
+        "stats": {
+          "fold": 0,
+          "lift": 0,
+          "bridge": 0,
+          "cap": 0,
+          "sibling": 0,
+          "direct": 1,
+          "split": 0,
+          "kept": 0,
+          "spacer": 0,
+          "relative": 0,
+          "shortest": 1
+        },
+        "history": [
+          {
+            "step": 1,
+            "x": 4,
+            "a": 1,
+            "v": 3,
+            "f": 2,
+            "period": 1,
+            "key": "1:2",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": false,
+            "split": null,
+            "before": 4,
+            "after": 2,
+            "result": "1,4"
+          }
+        ],
+        "output": "1,4"
+      },
+      "verification": {
+        "input": {
+          "status": "no",
+          "at": 4,
+          "expected": "37",
+          "found": "38",
+          "rounds": [
+            {
+              "column": 2,
+              "root": 1,
+              "copies": 3,
+              "reach": 3,
+              "trim": 0,
+              "lowerings": "1",
+              "value": "4"
+            }
+          ],
+          "calls": 3,
+          "nodes": 34
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 5,
+          "calls": 1
+        }
+      }
+    },
+    {
+      "input": "1,4,5,8,18,26,21,31,40,69",
+      "output": "1,4,5,9",
+      "standard": false,
+      "length": 4,
+      "steps": 3,
+      "peak": 10,
+      "stats": {
+        "fold": 1,
+        "lift": 0,
+        "bridge": 0,
+        "cap": 0,
+        "sibling": 0,
+        "direct": 2,
+        "split": 0,
+        "kept": 0,
+        "spacer": 0,
+        "relative": 1,
+        "shortest": 0
+      },
+      "history": [
+        {
+          "step": 1,
+          "x": 10,
+          "a": 7,
+          "v": 9,
+          "f": 8,
+          "period": 2,
+          "key": "7:1",
+          "kind": "direct",
+          "relative": true,
+          "shortest": false,
+          "spacer": false,
+          "keep": false,
+          "split": null,
+          "before": 10,
+          "after": 8,
+          "result": "1,4,5,8,18,26,21,32"
+        },
+        {
+          "step": 2,
+          "x": 8,
+          "a": 4,
+          "v": 7,
+          "f": 5,
+          "period": 3,
+          "key": "3:0",
+          "kind": "direct",
+          "relative": false,
+          "shortest": false,
+          "spacer": false,
+          "keep": false,
+          "split": null,
+          "before": 8,
+          "after": 5,
+          "result": "1,4,5,8,19"
+        },
+        {
+          "step": 3,
+          "x": 5,
+          "a": 3,
+          "v": 4,
+          "f": 4,
+          "period": 1,
+          "key": "3:2",
+          "kind": "fold",
+          "relative": false,
+          "shortest": false,
+          "spacer": false,
+          "keep": false,
+          "split": null,
+          "before": 5,
+          "after": 4,
+          "result": "1,4,5,9"
+        }
+      ],
+      "path": {
+        "seed": "1,5",
+        "deletions": 0,
+        "rounds": [
+          {
+            "column": 2,
+            "root": 1,
+            "copies": 2,
+            "take": 3,
+            "trim": 0,
+            "from": "20",
+            "to": "6",
+            "lowerings": "14"
+          },
+          {
+            "column": 3,
+            "root": 1,
+            "copies": 1,
+            "take": 4,
+            "trim": 0,
+            "from": "9",
+            "to": "9",
+            "lowerings": "0"
+          }
+        ]
+      },
+      "strategy": "fast",
+      "comparison": {
+        "status": "same",
+        "steps": 7,
+        "peak": 18,
+        "stats": {
+          "fold": 0,
+          "lift": 1,
+          "bridge": 0,
+          "cap": 0,
+          "sibling": 0,
+          "direct": 6,
+          "split": 2,
+          "kept": 3,
+          "spacer": 1,
+          "relative": 0,
+          "shortest": 7
+        },
+        "history": [
+          {
+            "step": 1,
+            "x": 9,
+            "a": 4,
+            "v": 7,
+            "f": 6,
+            "period": 3,
+            "key": "3:0",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": true,
+            "keep": true,
+            "split": {
+              "at": 3,
+              "through": 10,
+              "key": "3:0"
+            },
+            "before": 10,
+            "after": 15,
+            "result": "1,4,5,8,18,27,9,7,12,27,40,32,47,61,104"
+          },
+          {
+            "step": 2,
+            "x": 14,
+            "a": 9,
+            "v": 12,
+            "f": 11,
+            "period": 3,
+            "key": "3:0",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": true,
+            "split": {
+              "at": 9,
+              "through": 15,
+              "key": "3:0"
+            },
+            "before": 15,
+            "after": 18,
+            "result": "1,4,5,8,18,27,9,7,12,27,41,20,38,54,43,58,72,115"
+          },
+          {
+            "step": 3,
+            "x": 12,
+            "a": 3,
+            "v": 8,
+            "f": 7,
+            "period": 5,
+            "key": "3:1",
+            "kind": "lift",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": true,
+            "split": null,
+            "before": 18,
+            "after": 18,
+            "result": "1,4,5,8,18,27,12,7,12,27,41,20,38,54,43,58,72,115"
+          },
+          {
+            "step": 4,
+            "x": 18,
+            "a": 15,
+            "v": 17,
+            "f": 16,
+            "period": 2,
+            "key": "15:1",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": false,
+            "split": null,
+            "before": 18,
+            "after": 16,
+            "result": "1,4,5,8,18,27,12,7,12,27,41,20,38,54,43,59"
+          },
+          {
+            "step": 5,
+            "x": 16,
+            "a": 9,
+            "v": 15,
+            "f": 10,
+            "period": 6,
+            "key": "3:0",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": false,
+            "split": null,
+            "before": 16,
+            "after": 10,
+            "result": "1,4,5,8,18,27,12,7,12,28"
+          },
+          {
+            "step": 6,
+            "x": 10,
+            "a": 8,
+            "v": 9,
+            "f": 9,
+            "period": 1,
+            "key": "8:2",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": false,
+            "split": null,
+            "before": 10,
+            "after": 9,
+            "result": "1,4,5,8,18,27,12,7,13"
+          },
+          {
+            "step": 7,
+            "x": 9,
+            "a": 3,
+            "v": 8,
+            "f": 4,
+            "period": 5,
+            "key": "3:1",
+            "kind": "direct",
+            "relative": false,
+            "shortest": true,
+            "spacer": false,
+            "keep": false,
+            "split": null,
+            "before": 9,
+            "after": 4,
+            "result": "1,4,5,9"
+          }
+        ],
+        "output": "1,4,5,9"
+      },
+      "verification": {
+        "input": {
+          "status": "no",
+          "at": 9,
+          "expected": "39",
+          "found": "40",
+          "rounds": [
+            {
+              "column": 2,
+              "root": 1,
+              "copies": 2,
+              "reach": 2,
+              "trim": 0,
+              "lowerings": "1",
+              "value": "5"
+            },
+            {
+              "column": 3,
+              "root": 1,
+              "copies": 1,
+              "reach": 3,
+              "trim": 0,
+              "lowerings": "14",
+              "value": "6"
+            },
+            {
+              "column": 4,
+              "root": 3,
+              "copies": 4,
+              "reach": 5,
+              "trim": 0,
+              "lowerings": "0",
+              "value": "9"
+            },
+            {
+              "column": 6,
+              "root": 4,
+              "copies": 1,
+              "reach": 6,
+              "trim": 1,
+              "lowerings": "28",
+              "value": "27"
+            },
+            {
+              "column": 7,
+              "root": 4,
+              "copies": 1,
+              "reach": 8,
+              "trim": 0,
+              "lowerings": "26",
+              "value": "22"
+            }
+          ],
+          "calls": 8,
+          "nodes": 176
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 27,
+          "calls": 2
+        }
+      }
+    },
+    {
+      "input": "∅",
+      "output": "∅",
+      "standard": true,
+      "length": 0,
+      "steps": 0,
+      "peak": 0,
+      "stats": {
+        "fold": 0,
+        "lift": 0,
+        "bridge": 0,
+        "cap": 0,
+        "sibling": 0,
+        "direct": 0,
+        "split": 0,
+        "kept": 0,
+        "spacer": 0,
+        "relative": 0,
+        "shortest": 0
+      },
+      "history": [],
+      "path": {
+        "seed": "1,2",
+        "deletions": 2,
+        "rounds": []
+      },
+      "strategy": "fast",
+      "comparison": {
+        "status": "same",
+        "steps": 0,
+        "peak": 0,
+        "stats": {
+          "fold": 0,
+          "lift": 0,
+          "bridge": 0,
+          "cap": 0,
+          "sibling": 0,
+          "direct": 0,
+          "split": 0,
+          "kept": 0,
+          "spacer": 0,
+          "relative": 0,
+          "shortest": 0
+        },
+        "history": [],
+        "output": "∅"
+      },
+      "verification": {
+        "input": {
+          "status": "yes",
+          "trim": 2,
+          "rounds": [],
+          "calls": 0,
+          "nodes": 0
+        },
+        "output": {
+          "status": "yes",
+          "nodes": 0,
+          "calls": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1-Y 标准化器</title>
+<style>*{box-sizing:border-box}
+:root{--green:#106658;--ink:#172f32;--light:#ebf5f1;--muted:#596f72;--line:#dce5e3;--orange:#994915;--mono:"Cascadia Code",Consolas,"PingFang SC","Microsoft YaHei",monospace}
+body{margin:0;background:#f4f6f4;color:var(--ink);font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(1100px,92%);margin:0 auto;padding:clamp(26px,6vh,76px) 0 28px}
+[hidden],.symbols{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;font-weight:550;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;transition:color .15s,background .15s}
+button:disabled{cursor:default;opacity:.46}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #159e834d;outline-offset:3px}
+button:hover:not(:disabled){color:#078875}
+svg.ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+code,.word{font-family:var(--mono);overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.3vw,33px);font-weight:690;line-height:1.3;letter-spacing:-.025em}
+h2{font-size:21px}
+h3{font-size:16px}
+header,.brand,.row,.line,.tabs,.tabbar,footer{display:flex;align-items:center}
+header,.line,.tabbar,footer{justify-content:space-between}
+.row{gap:12px;flex-wrap:wrap}
+.brand{gap:12px}
+.mark{width:44px;height:43px}
+.edition{background:#fae9d7;color:#8c4817;border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap;margin-top:4px}
+.lead{text-wrap:pretty;margin:10px 0 26px;color:var(--muted)}
+.lead code{font-size:16px;color:var(--ink)}
+.textBtn{color:var(--green);min-height:30px}
+header .textBtn{color:var(--muted)}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 4px 14px #1d3f3510;overflow:hidden}
+#work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.left,.right{padding:26px 30px 27px;display:flex;flex-direction:column;min-width:0}
+.right{border-left:1px solid var(--line);background:#f8fcfa}
+.title{font-size:18px;font-weight:650}
+.line{gap:10px;min-height:34px}
+.seg{display:inline-flex;background:#f0f3f2;padding:3px;border-radius:9px;gap:3px}
+.seg button{color:var(--muted);font-size:13px;border-radius:6px;padding:4px 14px}
+.seg [aria-pressed=true]{color:var(--green);background:#fff;box-shadow:0 1px 4px #0a302420}
+textarea{border:1.5px solid #c8d6d3;resize:vertical;background:#fff;border-radius:11px;width:100%;min-height:103px;max-height:55vh;margin:16px 0 0;font:20px/1.48 var(--mono);padding:13px 15px;letter-spacing:.012em}
+textarea:focus{border-color:var(--green)}
+.small,.hint,.hint button,.examples,footer,#proofState{font-size:13px;color:var(--muted)}
+.hint{margin:2px 0 11px;gap:5px}
+.hint button:hover{color:#a34a17}
+.examples{gap:7px;margin-bottom:24px}
+.examples span{margin-right:3px}
+.examples button{font-size:13px;line-height:1.6;font-family:var(--mono);padding:3px 8px;border:1px solid var(--line);border-radius:6px;color:#456161}
+.examples button:hover{background:var(--light);border-color:#99cbbc}
+.primary,.secondary{padding:9px 16px;min-height:42px;border-radius:9px}
+.primary{color:white;background:var(--green);min-width:120px;font-size:15px;gap:16px}
+.primary:hover:not(:disabled){background:#084d42;color:#fff}
+.primary .ico{width:19px;height:19px}
+.secondary{border:1px solid #b3cfc7;color:#145c51;background:#fff}
+.secondary:hover:not(:disabled){background:#edf9f6}
+.methods,#actions{margin-top:auto;gap:15px}
+#actions{gap:9px 15px}
+#configBtn,#saveBtn{margin-left:auto;font-size:13px}
+#key{font:12px var(--mono)}
+.badge{color:var(--muted);background:#eaf0ed;border-radius:20px;padding:4px 12px;font-size:13px;display:flex;align-items:center;gap:4px}
+.badge.pass,.pass{color:#116352}
+.badge.pass{background:#def1e9}
+.badge.busy{background:#e4ebfb;color:#325381}
+.badge.fail{background:#f8e6dc;color:#974015}
+#answer{margin:16px 0 8px;padding:10px 0;min-height:96px;max-height:295px;overflow:auto;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:safe center;color:#10594f;font:600 30px/1.5 var(--mono);letter-spacing:.012em}
+#answer.medium{font-size:21px;font-weight:550}
+#answer.long{font-size:16px;font-weight:500}
+#answer.info,#answer.error{line-height:1.7;font-size:15px;font-family:inherit;font-weight:400;color:var(--muted)}
+#answer.error,.error{color:#99421e}
+#meta{font-size:14px;color:var(--muted);gap:6px 18px}
+#meta b{font:600 16px var(--mono);color:var(--ink);margin-left:4px}
+#note{min-height:36px;display:flex;align-items:center;color:var(--muted);font-size:13px;margin:5px 0 18px;overflow-wrap:anywhere}
+#inspect{margin-top:20px;padding:0 30px 23px}
+.tabbar{border-bottom:1px solid var(--line);margin-bottom:18px;gap:12px}
+.tabs{gap:24px}
+.tabs button{font-size:15px;position:relative;color:var(--muted);padding:17px 0}
+.tabs button[aria-pressed=true]{color:var(--green);font-weight:650}
+.tabs button[aria-pressed=true]:after{content:"";height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--green);border-radius:3px}
+#proofState{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}
+#detail{font-size:14px;color:var(--muted)}
+#detail strong{color:var(--ink)}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:15px 0;border-bottom:1px dashed var(--line)}
+.step:first-child{padding-top:2px}
+.step:last-child{padding-bottom:0;border:0}
+.stepNo{display:flex;align-items:center;justify-content:center;background:var(--light);border-radius:7px;height:28px;color:var(--green);font:600 14px var(--mono)}
+.caption{display:flex;align-items:baseline;gap:5px 16px;flex-wrap:wrap;overflow-wrap:anywhere}
+.step .word{color:var(--ink);padding-top:6px;font-size:16px;line-height:1.6}
+mark{color:var(--orange);background:#fff0db;border-radius:4px;padding:1px 3px}
+#detail p{margin:9px 0 0;overflow-wrap:anywhere}
+#detail p:first-child{margin-top:0}
+#detail .fine{font-size:13px;margin:14px 0 0}
+#answer.batch{font-size:17px;letter-spacing:0;justify-content:flex-start;gap:5px;min-height:116px}
+#answer.batch .item{font-weight:500;padding:4px 0 7px;display:flex;gap:13px;border-bottom:1px solid var(--line)}
+.item .number{font-size:13px;color:var(--muted);padding-top:3px;min-width:14px;text-align:right}
+.item .error{font-size:14px}
+.item .word{min-width:0}
+.batchRow{display:grid;grid-template-columns:30px 1fr 1fr auto;gap:12px;border-bottom:1px solid var(--line);padding:11px 0;align-items:baseline}
+.batchRow:last-child{border-bottom:0}
+.batchRow .word{color:var(--ink)}
+footer{margin:20px 0 0;gap:5px 14px;flex-wrap:wrap}
+dialog{border:1px solid var(--line);background:white;border-radius:17px;max-width:min(92vw,550px);max-height:88vh;padding:25px 29px;box-shadow:0 18px 85px #00251d26;color:var(--ink)}
+dialog::backdrop{background:#0a2a2866;backdrop-filter:blur(2px)}
+dialog .close{font-size:24px;min-width:30px}
+dialog h3{margin:18px 0 6px;color:var(--green)}
+dialog p{margin:6px 0 10px;color:var(--muted);line-height:1.8;font-size:14px}
+dialog p.exampleCmd{padding:10px 12px;background:#f1f6f4;color:var(--ink);border-radius:8px;line-height:1.6;user-select:all}
+dialog label{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:16px 0}
+dialog input[type=number]{width:124px;border:1px solid #bccbc7;border-radius:7px;padding:6px 9px;font-family:var(--mono)}
+dialog input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0}
+.tick{justify-content:flex-start}
+#settings .line:last-child{margin-top:22px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:25px;background:var(--ink);color:white;padding:9px 18px;border-radius:10px;box-shadow:0 4px 20px #113d3d34;max-width:95vw}
+@media(max-width:980px){.left,.right,#inspect{padding-left:21px;padding-right:21px}#key{display:none}.examples{gap:6px}.examples button{padding:3px 6px}}
+@media(max-width:790px){
+ main{width:min(94%,600px);padding-top:28px}
+ #work{display:block}
+ .left,.right{padding:21px}
+ .right{border-left:none;border-top:1px solid var(--line)}
+ .examples{margin-bottom:18px}
+ #answer{min-height:58px;margin:10px 0}
+ #note{margin:4px 0 12px;min-height:25px}
+ #inspect{margin-top:14px}
+ .lead{font-size:14px;margin:9px 0 18px}
+ .tabbar{align-items:flex-start;flex-wrap:wrap;gap:3px 14px}
+ #proofState{margin:auto 0;font-size:12px}
+ .batchRow{grid-template-columns:20px 1fr auto;gap:4px 10px}
+ .batchRow span:nth-child(3){grid-column:2}
+ .batchRow span:last-child{grid-column:3;grid-row:1 / span 2;max-width:98px;text-align:right}
+ footer{margin-top:15px;font-size:12px}}
+@media(max-width:500px){
+ body{font-size:14px}
+ .brand{gap:7px}.mark{width:30px;height:33px}h1{font-size:22px}.edition{font-size:11px;padding:2px 6px}
+ header .textBtn{font-size:13px;gap:4px}
+ .left,.right{padding:16px}
+ #inspect{padding:0 16px 16px}
+ .hint,.hint button,.examples{font-size:12px}
+ .examples span{display:none}.examples button{font-size:12px;padding:3px 5px}
+ textarea{min-height:80px;font-size:17px;margin-top:12px}
+ .tabs{gap:16px}.tabs button{font-size:14px;padding:12px 0}
+ .tabbar{border-bottom:none;gap:11px;display:block;margin-bottom:12px}
+ .tabs{border-bottom:1px solid var(--line);margin-bottom:11px}
+ #actions{gap:10px}
+ .secondary{padding:7px 11px}
+ #answer{font-size:25px}#answer.medium{font-size:18px}
+ button{gap:4px}
+ .step{gap:8px;grid-template-columns:25px minmax(0,1fr)}
+ .stepNo{height:25px}
+ dialog{padding:17px}
+ #toast{font-size:13px;width:max-content}
+}
+@media(max-width:935px) and (min-width:791px), (max-width:455px){#actions .ico{display:none}#actions{gap:8px 12px}}
+@media(max-width:355px){.edition,#actions .ico,header .ico{display:none}.hint{font-size:11px}.primary{min-width:102px}#actions{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="return" viewBox="0 0 24 24"><path d="M20 5v7a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.7 2.7 0 1 1 4 2.4c-1.2.7-1.3 1.1-1.3 2.3m0 2.8h.01"/></symbol>
+</svg>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 52 48" aria-hidden="true">
+        <g fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke="#236c60" d="M6 37 25 21v16L45 21v16"/>
+          <path stroke="#e08a3c" d="M25 21 45 5v16"/>
+        </g>
+        <g fill="#174c45"><circle cx="6" cy="37" r="3.7"/><circle cx="25" cy="37" r="3.7"/><circle cx="45" cy="37" r="3.7"/><circle cx="25" cy="21" r="3.7"/><circle cx="45" cy="21" r="3.7"/></g>
+        <circle cx="45" cy="5" r="3.7" fill="#e08a3c"/>
+      </svg>
+      <h1>1-Y 标准化器</h1><span class="edition">离线版</span>
+    </div>
+    <button id="helpBtn" class="textBtn"><svg class="ico"><use href="#help"/></svg>使用说明</button>
+  </header>
+  <p class="lead">按带提升的规则，寻找从 <code>(1,n)</code> 可达的同秩标准式。</p>
+  <section id="work" class="sheet">
+    <div class="left">
+      <div class="line"><label for="input" class="title">原序列</label>
+        <div class="seg" role="group" aria-label="输入方式">
+          <button type="button" aria-pressed="true" id="one">单条</button>
+          <button type="button" aria-pressed="false" id="many">批量</button>
+        </div>
+      </div>
+      <textarea id="input" rows="3" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="hint">1,3,5,8</textarea>
+      <div class="line hint"><span id="hint">以 1 开头，逗号或空格分隔，空式写 ∅</span><button class="textBtn" id="clear">清空</button></div>
+      <div class="row examples"><span>示例</span><button data-s="1,3,5,8">1,3,5,8</button><button data-s="1,2,5,7">1,2,5,7</button><button data-s="1,3,4,3">1,3,4,3</button><button data-s="1,4,16,24,72,23,5">多层分列</button></div>
+      <div class="row methods">
+        <button id="run" class="primary">标准化 <svg class="ico"><use href="#right"/></svg></button>
+        <button id="stop" class="secondary" hidden>停止</button>
+        <span id="key" class="small">Ctrl + Enter</span>
+        <button id="configBtn" class="textBtn">计算设置</button>
+      </div>
+    </div>
+    <div class="right">
+      <div class="line"><h2 class="title" id="outLabel">标准式</h2><span id="status" role="status" class="badge">等待输入</span></div>
+      <div id="answer" aria-live="polite" aria-labelledby="outLabel"></div>
+      <div id="meta" class="row"></div>
+      <div id="note"></div>
+      <div id="actions" class="row">
+        <button id="copyBtn" class="secondary" disabled><svg class="ico"><use href="#copy"/></svg>复制结果</button>
+        <button id="fillBtn" class="textBtn" disabled><svg class="ico"><use href="#return"/></svg>填回输入</button>
+        <button id="saveBtn" class="textBtn" title="保存 JSON 计算记录" disabled><svg class="ico"><use href="#down"/></svg>记录</button>
+        <button id="leanBtn" class="textBtn" title="导出可交给 Lean 内核检查的证明文件" disabled><svg class="ico"><use href="#down"/></svg>Lean 文件</button>
+      </div>
+    </div>
+  </section>
+  <section id="inspect" class="sheet" hidden>
+    <div class="tabbar">
+      <div class="tabs" role="group" aria-label="检查计算">
+        <button id="changes" aria-pressed="true">改写过程</button>
+        <button id="route" aria-pressed="false">生成路径</button>
+        <button id="equality" aria-pressed="false">同秩检查</button>
+      </div>
+      <span id="proofState"></span>
+    </div>
+    <div id="detail"></div>
+  </section>
+  <footer><span>数据只在本机计算。</span><span>Lean 4 已验证标准化算法。本页使用独立的 JavaScript 实现。</span></footer>
+</main>
+<dialog id="settings">
+  <form method="dialog">
+    <div class="line"><h2>计算设置</h2><button class="close textBtn" aria-label="关闭" formnovalidate value="cancel">×</button></div>
+    <label>中间式列数上限<input id="columns" type="number" min="2" max="5000" value="640" required></label>
+    <label>每条输入的改写上限<input id="steps" type="number" min="1" max="50000000" value="250000" required></label>
+    <label>保留前几步的中间式<input id="trace" type="number" min="0" max="500" value="40" required></label>
+    <label class="tick"><input id="base" type="checkbox">关闭加速，始终取首次越界处的最短周期</label>
+    <label class="tick"><input id="thorough" type="checkbox">逐步重建数值和祖先关系，速度较慢</label>
+    <p>达到上限会明确停止并提示。较长的中间式需要更多内存。一次计算多条输入时不保存中间式。</p>
+    <div class="line"><button type="button" class="textBtn" id="defaults">恢复默认</button><button value="ok" class="primary">确定</button></div>
+  </form>
+</dialog>
+<dialog id="guide">
+  <div class="line"><h2>如何读结果</h2><button class="close textBtn" aria-label="关闭" id="guideClose">×</button></div>
+  <h3>输入与输出</h3>
+  <p>非空序列须以 1 开头，之后各项均为正整数，可用中英文逗号或空格分隔。批量模式每行一式，空行跳过。用 ∅ 表示空式。</p>
+  <p>1-Y 采用继承的祖先关系和轮廓提升。这里的标准式是种子 (1,n) 及其经有限次展开可达的序列，n ≥ 2。已经标准的输入保持原样。</p>
+  <h3>改写过程</h3>
+  <p>从某个前缀出发定位第一个超过其展开的列，再向前投影。默认先收回可识别的完整虚拟副本，或处理已核对可达条件的靠右位置。加速阶段结束后，在首次越界处选取最短周期。遇到提升的参考行时，要回到相应的轮廓行。必要时保留旧分支，或插入新列来分开后段的引用。收回前的基本列等于收回后基本列去掉首项的部分，两式同秩。</p>
+  <h3>生成路径</h3>
+  <p>从列出的种子出发。每轮按指定次数复制坏部，删去多余尾项，再按需把末值每次减 1。删除一项用零份展开。减 1 用一份展开并截回原长度。列号从 1 起，层号从 0 起。</p>
+  <h3>同秩检查</h3>
+  <p>对非空式 X、Y，若一个固定的非负整数 d 满足 X[1] = Y[1+d] 且 X[2] = Y[2+d]，那么对每个 n 都有 X[n] = Y[n+d]，所以两式同秩。页面会尝试这个判据，也会先去掉两边共有的末尾 1。判据是充分条件，未通过时不能据此判定两式异秩。</p>
+  <h3>验证范围</h3>
+  <p>同秩指实际展开树的良基秩相等，空式秩为 0，非空式的秩为所有一步后继的秩各加 1 后取上确界。页面用独立的原版山脉展开器复查可处理的路径。超出其预算时标为仅祖先表检查。生成路径只证明输出可达，不能单独证明输入与输出同秩。</p>
+  <p>Lean 4 已证明可执行算法对每个合法输入都停机，返回唯一的同秩标准式。主定理见 <code>Y1Normalization.lean</code> 中的 <code>normalization</code>。大整数版按区间采样求和，与逐层计算等价，见 <code>AlgoLarge.lean</code> 中的 <code>normalizeLarge_eq</code>。本页使用独立的 JavaScript 实现，浏览器代码本身没有经过 Lean 内核验证。计算上限只限制本次运行。</p>
+  <h3>用 Lean 复核本次结果</h3>
+  <p>点“Lean 文件”保存 <code>Y1Cases.lean</code>。它为每条输入写出一个具体定理，断言输出标准、与原式同秩且等于标准化算法的结果。将文件放在配套源码包的根目录。首次运行 <code>lake build</code>，随后执行下方命令。</p>
+  <p class="exampleCmd"><code>lake env lean -s 65536 Y1Cases.lean</code></p>
+  <p>Lean 会按文件里的输入和步数重新计算，并由内核核对输出。导出时网页尚未运行 Lean。单个大数、较长的式子或大量步骤可能超过内核归约的资源限制，这时可另用下方的记录复核器。</p>
+  <h3>核对路径和过程</h3>
+  <p>点“记录”保存 JSON 文件。把它放在配套源码包的根目录，完成首次 <code>lake build</code> 后，在该目录运行下方命令。若保存时改过文件名，替换最后的文件名即可。</p>
+  <p class="exampleCmd"><code>lake env lean -s 65536 --run y1/normalization/cli/Main.lean --record "1-Y标准化记录.json"</code></p>
+  <p>复核器会重新计算标准式，核对保存的中间式、总步数、最大列数和生成路径。若页面给出两组展开等式，还会复算这两组等式。批量记录中任一条未完成或不一致，复核器都会报告所在条目。</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="text/plain" id="core">/* 1-Y: finite rows carry their own immutable parent relation.
+ * A pair of mountain legs is represented by parents[row][column].
+ * Values are BigInt; column and finite row indices are ordinary integers.
+ */
+'use strict';
+const Y1 = (() => {
+    const LIMITS = {columns: 3000, cells: 250000, layers: 256, rows: 3000, operations: 8000000};
+    class Budget {
+        constructor() { this.operations = 0; this.cells = 0; }
+        work(n = 1) {
+            this.operations += n;
+            if (this.operations > LIMITS.operations) throw new Error('计算量超过当前上限，请缩短序列或减少复制次数。');
+        }
+        row(n) {
+            this.cells += n;
+            if (this.cells > LIMITS.cells) throw new Error('山脉图过大，请缩短序列或减少复制次数。');
+        }
+    }
+    function parseSequence(text) {
+        if (!text.trim() || text.trim() === '∅') return [];
+        const tokens = text.trim().split(/[,，\s]+/);
+        if (tokens.length > LIMITS.columns) throw new Error(`序列最多支持 ${LIMITS.columns} 项。`);
+        return tokens.map(t => {
+            if (!/^\d+$/.test(t) || BigInt(t) < 1n) throw new Error('每一项必须是正整数，请用逗号或空格分隔。');
+            if (t.length > 1000) throw new Error('单项数字过长（最多 1000 位）。');
+            return BigInt(t);
+        });
+    }
+    function normalParents(seq) {
+        const parents = [], stack = [];
+        for (let c = 0; c < seq.length; c++) {
+            while (stack.length && seq[stack[stack.length - 1]] >= seq[c]) stack.pop();
+            parents.push(stack.length ? stack[stack.length - 1] : -1);
+            stack.push(c);
+        }
+        return parents;
+    }
+    function restrictedParents(row, previous, budget) {
+        return row.map((value, c) => {
+            if (value === null) return -1;
+            for (let p = previous[c]; p !== -1; p = previous[p]) {
+                budget.work();
+                if (row[p] !== null && row[p] < value) return p;
+            }
+            return -1;
+        });
+    }
+    function finishLayer(layer) {
+        const n = layer.rows[0].length;
+        layer.heights = Array(n).fill(0);
+        for (let r = 0; r < layer.rows.length; r++) {
+            for (let c = 0; c < n; c++) if (layer.rows[r][c] !== null) layer.heights[c] = r;
+        }
+        return layer;
+    }
+    function pseudoParents(layer, budget) {
+        // Walk down a left leg, then up its matching right leg until a
+        // principal (top-of-column) node is reached. Do not use base parents.
+        return layer.heights.map((h, c) => {
+            if (h === 0) return -1;
+            let p = layer.parents[h - 1][c];
+            while (p !== -1) {
+                budget.work();
+                if (layer.heights[p] === h - 1 || layer.heights[p] === h) return p;
+                p = layer.parents[h - 1][p];
+            }
+            return -1;
+        });
+    }
+    function buildLayer(seq, baseParents, budget) {
+        const layer = {rows: [seq.slice()], parents: [baseParents.slice()], kinds: []};
+        budget.row(seq.length);
+        for (let r = 0; ; r++) {
+            budget.work(seq.length);
+            const row = layer.rows[r], parents = layer.parents[r];
+            const next = row.map((v, c) => parents[c] === -1 ? null : v - row[parents[c]]);
+            if (next.every(v => v === null)) break;
+            if (r + 1 >= LIMITS.rows) throw new Error('有限阶差行数超过上限，请缩小输入。');
+            budget.row(seq.length);
+            layer.rows.push(next);
+            layer.parents.push(restrictedParents(next, parents, budget));
+        }
+        finishLayer(layer);
+        layer.pseudoParents = pseudoParents(layer, budget);
+        return layer;
+    }
+    function build(seq, budget = new Budget()) {
+        if (!seq.length) return {layers: [], root: null};
+        const layers = [], x = seq.length - 1;
+        let values = seq.slice(), parents = normalParents(seq), root = null;
+        const successor = parents[x] === -1;
+        for (let l = 0; l < LIMITS.layers; l++) {
+            const layer = buildLayer(values, parents, budget);
+            layers.push(layer);
+            for (let r = 0; !root && !successor && r < layer.rows.length; r++) {
+                const p = layer.parents[r][x];
+                if (p !== -1 && layer.rows[r][x] - layer.rows[r][p] === 1n) {
+                    root = {column: p, row: r, layer: l};
+                    break;
+                }
+            }
+            values = layer.heights.map((h, c) => layer.rows[h][c]);
+            if (values.every(v => v === 1n)) return {layers, root};
+            parents = restrictedParents(values, layer.pseudoParents, budget);
+            if (parents.every(p => p === -1)) {
+                if (root || successor) return {layers, root};
+                throw new Error('末项在提取后仍无可用祖先，无法按这些规则确定坏根。');
+            }
+        }
+        throw new Error('提取层数超过上限，请缩小输入。');
+    }
+    function completeLayers(layers, budget) {
+        while (layers.length && layers.length < LIMITS.layers) {
+            const last = layers[layers.length - 1];
+            if (!last.rows.length) return layers;
+            const tops = last.heights.map((h, c) => last.rows[h][c]);
+            if (tops.every(v => v === 1n)) return layers;
+            const parents = restrictedParents(tops, last.pseudoParents, budget);
+            if (parents.every(p => p === -1)) return layers;
+            layers.push(buildLayer(tops, parents, budget));
+        }
+        if (layers.length >= LIMITS.layers) throw new Error('提取层数超过上限，请缩小输入。');
+        return layers;
+    }
+    function classify(layer, y, budget) {
+        // Follow actual legs. A pseudo-parent shortcut through a lower row
+        // is not a permitted contour path: no visit may go below the root top.
+        const vertex = layer.heights.map(() => false);
+        const floor = layer.heights[y];
+        const children = layer.parents.map(row => row.map(() => []));
+        layer.parents.forEach((row, r) => row.forEach((p, c) => {
+            if (p !== -1) children[r][p].push(c);
+        }));
+        const seen = new Set(), queue = [[floor, y]];
+        for (let i = 0; i < queue.length; i++) {
+            const [r, c] = queue[i], key = r * vertex.length + c;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            budget.work();
+            if (r === layer.heights[c]) vertex[c] = true;
+            if (r > floor) queue.push([r - 1, c]);
+            for (const child of children[r][c]) queue.push([r + 1, child]);
+        }
+        const contour = layer.parents.map(row => row.map(() => false));
+        const reference = layer.parents.map(row => row.map(() => false));
+        function horizontalReach(start, r, marks) {
+            const reachable = new Set([start]);
+            const pars = layer.parents[r];
+            for (let c = start + 1; c < pars.length; c++) {
+                budget.work();
+                if (reachable.has(pars[c])) { marks[r][c] = true; reachable.add(c); }
+            }
+        }
+        for (let c = y; c < vertex.length; c++) if (vertex[c]) horizontalReach(c, layer.heights[c], contour);
+        horizontalReach(y, layer.heights[y], reference);
+        layer.kinds = layer.parents.map((row, r) => row.map((p, c) => {
+            if (p === -1) return '';
+            if (reference[r][c]) return 'reference';
+            if (contour[r][c]) return 'contour';
+            return c > y && p < y ? 'fixed' : 'translation';
+        }));
+        return {vertex, contour, reference};
+    }
+    function graphFrom(layer, length) {
+        const columns = Array.from({length}, () => ({parents: [], kinds: [], top: null}));
+        for (let c = 0; c < Math.min(length, layer.heights.length); c++) {
+            const h = layer.heights[c];
+            columns[c] = {
+                parents: Array.from({length: h}, (_, r) => layer.parents[r][c]),
+                kinds: Array.from({length: h}, (_, r) => layer.kinds[r]?.[c] || ''),
+                top: layer.rows[h][c]
+            };
+        }
+        return columns;
+    }
+    function reconstruct(columns, budget) {
+        if (!columns.length) return {rows: [], parents: [], heights: [], pseudoParents: [], kinds: []};
+        const maxHeight = Math.max(...columns.map(c => c.parents.length));
+        if (maxHeight >= LIMITS.rows) throw new Error('展开后的有限阶差行数超过上限，请减少复制次数。');
+        const rows = [], parents = [], kinds = [];
+        for (let r = 0; r <= maxHeight; r++) {
+            budget.row(columns.length);
+            rows.push(Array(columns.length).fill(null));
+            parents.push(Array(columns.length).fill(-1));
+            kinds.push(Array(columns.length).fill(''));
+        }
+        for (let c = 0; c < columns.length; c++) {
+            const col = columns[c], h = col.parents.length;
+            if (col.top === null) throw new Error(`第 ${c + 1} 列缺少提取值。`);
+            rows[h][c] = col.top;
+            for (let r = 0; r < h; r++) {
+                const p = col.parents[r];
+                if (!Number.isInteger(p) || p < 0 || p >= c) throw new Error(`第 ${c + 1} 列第 ${r} 行的父项未被填充。`);
+                parents[r][c] = p;
+                kinds[r][c] = col.kinds[r];
+            }
+        }
+        for (let r = maxHeight - 1; r >= 0; r--) {
+            for (let c = 0; c < columns.length; c++) {
+                budget.work();
+                if (r >= columns[c].parents.length) continue;
+                const p = parents[r][c];
+                if (rows[r][p] === null) throw new Error(`第 ${c + 1} 列第 ${r} 行的父项指向空项。`);
+                rows[r][c] = rows[r + 1][c] + rows[r][p];
+            }
+        }
+        const layer = {rows, parents, kinds, heights: columns.map(c => c.parents.length)};
+        layer.pseudoParents = pseudoParents(layer, budget);
+        return layer;
+    }
+    function terminalExpand(layer, root, x, n, budget) {
+        const y = root.column, L = x - y, length = x + n * L;
+        const columns = graphFrom(layer, Math.max(length, x + 1));
+        // Keep the deleted last column's parents below the root row. At and
+        // above that row its value/shape is the copied root column instead.
+        const seam = columns[x], rootCol = columns[y];
+        seam.parents = seam.parents.slice(0, root.row);
+        seam.kinds = seam.kinds.slice(0, root.row);
+        for (let r = root.row; r < rootCol.parents.length; r++) {
+            seam.parents[r] = rootCol.parents[r] < y ? rootCol.parents[r] : rootCol.parents[r] + L;
+            seam.kinds[r] = rootCol.kinds[r];
+        }
+        seam.top = rootCol.top;
+        for (let c = x + 1; c < length; c++) {
+            const block = Math.floor((c - y - 1) / L), source = c - block * L;
+            const src = columns[source];
+            columns[c] = {
+                parents: src.parents.map(p => p < y ? p : p + block * L),
+                kinds: src.parents.map((p, r) => p < y ? 'fixed' : src.kinds[r]), top: src.top
+            };
+        }
+        return reconstruct(columns.slice(0, length), budget);
+    }
+    function lowerExpand(layer, upper, y, x, n, budget) {
+        const L = x - y, length = x + n * L;
+        const {contour, reference} = classify(layer, y, budget);
+        const columns = graphFrom(layer, Math.max(length, x + 1));
+        for (let block = 1; x + (block - 1) * L < length; block++) {
+            const seam = x + (block - 1) * L;
+            // The seam keeps its old parent relation even though its value
+            // is replaced. Read its actual height anew for every copy.
+            const rise = columns[seam].parents.length - layer.heights[y];
+            if (rise < 0) throw new Error('轮廓提升高度为负，输入不满足当前展开规则。');
+            for (let c = y + 1; c <= x; c++) {
+                const dest = c + block * L;
+                if (dest >= length) break;
+                const target = {parents: [], kinds: [], top: null};
+                for (let r = 0; r < layer.heights[c]; r++) {
+                    budget.work();
+                    const p = layer.parents[r][c];
+                    const moving = contour[r][c];
+                    const rr = moving ? r + rise : r;
+                    target.parents[rr] = !moving && p < y ? p : p + block * L;
+                    target.kinds[rr] = !moving && p < y ? 'fixed' : layer.kinds[r][c];
+                    if (reference[r][c]) {
+                        for (let offset = 0; offset < rise; offset++) {
+                            budget.work();
+                            target.parents[r + offset] = p + block * L;
+                            target.kinds[r + offset] = 'reference';
+                        }
+                    }
+                }
+                columns[dest] = target;
+            }
+        }
+        columns.length = length;
+        for (let c = 0; c < length; c++) columns[c].top = upper.rows[0][c];
+        return reconstruct(columns, budget);
+    }
+    function expand(seq, n) {
+        seq = seq.map(v => BigInt(v));
+        if (seq.some(v => v <= 0n)) throw new Error('每一项必须是正整数。');
+        if (!Number.isSafeInteger(n) || n < 0) throw new Error('复制次数必须是非负整数。');
+        const budget = new Budget(), before = build(seq, budget), root = before.root;
+        const x = seq.length - 1;
+        if (!root) {
+            const result = seq.slice(0, -1);
+            return {result, before, after: build(result, budget), root: null, originalLastIndex: x, badPartLength: 0};
+        }
+        const y = root.column, L = x - y, length = x + n * L;
+        if (length > LIMITS.columns) throw new Error(`展开结果超过 ${LIMITS.columns} 项，请减少复制次数。`);
+        const layers = Array(root.layer + 1);
+        for (let l = 0; l < before.layers.length; l++) classify(before.layers[l], y, budget);
+        layers[root.layer] = terminalExpand(before.layers[root.layer], root, x, n, budget);
+        for (let l = root.layer - 1; l >= 0; l--) layers[l] = lowerExpand(before.layers[l], layers[l + 1], y, x, n, budget);
+        completeLayers(layers, budget);
+        return {result: layers[0].rows[0], before, after: {layers}, root, originalLastIndex: x, badPartLength: L};
+    }
+    function checkStandard(seq) {
+        const steps = [];
+        if (!seq.length || seq.length === 1 && seq[0] === 1n) return {status: 'standard', steps: ['空序列与单项 1 是标准式。']};
+        if (seq[0] !== 1n) return {status: 'nonstandard', steps: ['标准式必须以 1 开头。']};
+        let current = [1n, seq[1] + 1n], index = 2;
+        try {
+            for (let step = 0; step < 500; step++) {
+                const output = expand(current, Math.max(1, index)).result.slice(0, index);
+                steps.push(`[${current.join(',')}] → [${output.join(',')}]`);
+                if (output.length < index || output[index - 1] < seq[index - 1]) return {status: 'nonstandard', steps};
+                if (output[index - 1] === seq[index - 1]) {
+                    if (index === seq.length) return {status: 'standard', steps};
+                    index++;
+                } else current = [...seq.slice(0, index - 1), seq[index - 1] + 1n];
+            }
+            return {status: 'unknown', steps, reason: '达到标准式检查步数上限，尚不能判定。'};
+        } catch (e) { return {status: 'unknown', steps, reason: e.message}; }
+    }
+    return {parseSequence, normalParents, build, expand, checkStandard, LIMITS};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Y1;
+
+/* 1-Y normalization. All column indices and layers are zero-based here.
+ * Labels are (extraction layer, root column of the row), ordered lexicographically.
+ * 0 denotes no edge. No finite approximation to omega is used.
+ */
+'use strict';
+const OneYNormal = (() => {
+  const RADIX = 2 ** 32, BIG = 1n << 32n;
+  const plusOne = k => typeof k === 'number' ? k + 1 : k + 1n;
+  const minusOne = k => typeof k === 'number' ? k - 1 : k - 1n;
+  const min = (x, y) => x < y ? x : y;
+  function key(k, q) {
+    if (k < 2097152) return Number(k) * RADIX + q + 1;
+    return BigInt(k) * BIG + BigInt(q + 1);
+  }
+  const tier = h => typeof h === 'number' ? Math.floor(h / RADIX) : h / BIG;
+  const rootOfRow = h => (typeof h === 'number' ? h % RADIX : Number(h % BIG)) - 1;
+  const moved = (h, d) => typeof h === 'number' ? h + d : h + BigInt(d);
+  const shift = (h, a, d) => rootOfRow(h) < a ? h : moved(h, d);
+
+  function requireThat(ok, msg) {
+    if (!ok) throw new Error(msg);
+  }
+  function parse(src) {
+    if (Array.isArray(src)) {
+      return src.map(x => {
+        requireThat(typeof x !== 'number' || Number.isSafeInteger(x), '大整数请用字符串或 BigInt 输入。');
+        requireThat(/^\d+$/.test(String(x)), '每一项都须为正整数。');
+        return BigInt(x);
+      });
+    }
+    let s = String(src).trim();
+    if (s === '∅' || !s) return [];
+    if (s.startsWith('[') && s.endsWith(']') || s.startsWith('(') && s.endsWith(')')) s = s.slice(1,-1).trim();
+    if (!s) return [];
+    requireThat(/^\d+(?:(?:\s*[,，]\s*|\s+)\d+)*$/.test(s), '请用逗号或空格分隔正整数，空式可写 ∅。');
+    return s.split(/[,，\s]+/).map(BigInt);
+  }
+  function read(src) {
+    const s = parse(src);
+    requireThat(!s.length || s[0] === 1n, '非空 1-Y 式必须以 1 开头。');
+    requireThat(s.every(x => x > 0n), '每一项都须为正整数。');
+    return s;
+  }
+  const same = (c,d) => c.length === d.length && c.every((z,j) => z === d[j]);
+  const sameTable = (A,T) => A.length === T.length && A.every((c,i) => same(c,T[i]));
+  const top = c => c.reduce((x,y) => x > y ? x : y, 0);
+  const cmp = (c,d) => {
+    for (let j=c.length-1; j>=0; --j) if (c[j] !== d[j]) return c[j] < d[j] ? -1 : 1;
+    return 0;
+  };
+  function floor(A, j, h) {
+    if (!h) return 0;
+    const k = tier(h);
+    for (let q=Math.min(j, rootOfRow(h)); q>=0; --q)
+      if (q === j || A[j][q] >= key(k,q)) return key(k,q);
+    return k ? key(minusOne(k),j) : 0;
+  }
+  const prev = (A,j,h) => floor(A,j,minusOne(h));
+  function next(A, j, h) {
+    let k = tier(h);
+    for (let q=rootOfRow(h)+1; q<=j; ++q)
+      if (q === j || A[j][q] >= key(k,q)) return key(k,q);
+    k = plusOne(k);
+    for (let q=0; q<=j; ++q)
+      if (q === j || A[j][q] >= key(k,q)) return key(k,q);
+  }
+
+  // M_i(h) is the sum, up through label h, of column i's values one
+  // position above each of its row labels. A column c has value
+  // 1 + sum_j M_j(c[j]). Between consecutive changes in the forests,
+  // each partial sum within a layer is a polynomial of degree at most i.
+  // Forward differences let even very long constant runs be read exactly.
+  function binomialSum(coeffs, n, integral) {
+    let b=1n, sum=0n, r=0n;
+    for (let i=0; i<coeffs.length; ++i) {
+      if (integral || i) {
+        if (n === r) break;
+        b = b * (n-r) / ++r;
+      }
+      sum += b * coeffs[i];
+    }
+    return sum;
+  }
+  function differences(samples) {
+    const out=[];
+    while (samples.length) {
+      out.push(samples[0]);
+      if (samples.length === 1) break;
+      samples = samples.slice(1).map((x,i) => x - samples[i]);
+    }
+    while (out.length>1 && out.at(-1) === 0n) out.pop();
+    return out;
+  }
+  function firstIndex(arr, pred) {
+    let l=0, r=arr.length;
+    while (l<r) {
+      const m=(l+r)>>>1;
+      if (pred(arr[m])) r=m; else l=m+1;
+    }
+    return l;
+  }
+  const sumBeforeLayer = (s,n) => n === 0n ? s.base : s.base + binomialSum(s.rows.at(-1),n,true);
+  function massAt(profile,h) {
+    if (!h) return 0n;
+    const k=BigInt(tier(h)), q=rootOfRow(h);
+    if (k>=profile.tail) return profile.total + (k-profile.tail) + (q>=profile.i ? 1n : 0n);
+    const s=profile.parts[firstIndex(profile.parts,p => k<p.end)];
+    const t=k-s.start;
+    const j=firstIndex(s.order,p => p>q)-1;
+    return sumBeforeLayer(s,t) + (j<0 ? 0n : binomialSum(s.rows[j],t,false));
+  }
+  function takeMass(p,amount) {
+    if (amount>p.total) return [key(p.tail+amount-p.total-1n,p.i),amount];
+    const s=p.parts[firstIndex(p.parts,b => b.total>=amount)];
+    let l=0n, r=s.end-s.start;
+    while (r-l>1n) {
+      const m=(l+r)>>1n;
+      if (sumBeforeLayer(s,m)<amount) l=m; else r=m;
+    }
+    const b=sumBeforeLayer(s,l);
+    const j=firstIndex(s.rows,c => binomialSum(c,l,false)>=amount-b);
+    return [key(s.start+l,s.order[j]), b+binomialSum(s.rows[j],l,false)];
+  }
+  function addProfile(p,c,breaks) {
+    const i=c.length, terms=[];
+    let value=1n, last=-1n;
+    for (let j=0;j<i;++j) if (c[j]) {
+      const h=c[j], k=BigInt(tier(h));
+      if (k>last) last=k;
+      breaks.add(k);
+      breaks.add(k+1n);
+      value+=massAt(p[j],h);
+      terms.push([p[j],h]);
+    }
+    let total=0n;
+    const parts=[];
+    if (terms.length) {
+      const cuts=Array.from(breaks).filter(k => k<=last+1n).sort((a,b)=>a<b?-1:a>b?1:0);
+      for (let b=1;b<cuts.length;b++) {
+        const start=cuts[b-1], end=cuts[b], order=[];
+        for (let q=0;q<i;q++) if (c[q]>=key(start,q)) order.push(q);
+        order.push(i);
+        const samples=order.map(()=>[]);
+        const length=Number(min(end-start,BigInt(i+1)));
+        for (let u=0;u<length;u++) {
+          const k=start+BigInt(u);
+          let sum=0n;
+          for (let j=0;j<order.length;j++) {
+            const h=key(k,order[j]);
+            let delta=value;
+            for (const [a,t] of terms) delta-=massAt(a,min(t,h));
+            sum+=delta;
+            samples[j].push(sum);
+          }
+        }
+        const s={start,end,order,rows:samples.map(differences),base:total};
+        total=s.total=sumBeforeLayer(s,end-start);
+        parts.push(s);
+      }
+    }
+    p.push({i,parts,value,total,tail:last+1n});
+    return value;
+  }
+  function readColumn(p,v) {
+    const c=new Array(p.length).fill(0);
+    for (let j=c.length-1;j>=0;j--) if (v>p[j].value) {
+      const [h,b]=takeMass(p[j],v-p[j].value);
+      c[j]=h;
+      v-=b;
+    }
+    requireThat(v===1n, '列值无法精确分解。');
+    return c;
+  }
+  function encode(word) {
+    const p=[], cuts=new Set([0n]);
+    return word.map(v => {
+      const c=readColumn(p,v);
+      requireThat(addProfile(p,c,cuts)===v,'列值重建不一致。');
+      return c;
+    });
+  }
+  function decode(A,check=true) {
+    const p=[], cuts=new Set([0n]);
+    return A.map(c => {
+      const d=p.length;
+      const v=addProfile(p,c,cuts);
+      if (check) {
+        const rec=p.pop(), r=readColumn(p,v);
+        p.push(rec);
+        requireThat(c.length===d && same(c,r), '第 '+(d+1)+' 列的祖先关系未能通过回读核对。');
+      }
+      return v;
+    });
+  }
+
+  // D keeps only the first seam. Its inverse on numerical columns takes
+  // the rightmost permissible new parent, using the inherited row roots.
+  function lower(A,c) {
+    const h=top(c);
+    if (!h) return null;
+    const r=c.lastIndexOf(h);
+    return A[r].concat(prev(A,r,h),c.slice(r+1));
+  }
+  function up(A,c) {
+    let peak=0;
+    for (let j=c.length-1; j>=0; --j) {
+      const h=next(A,j,c[j]);
+      if (h>peak && A[j].every((v,i)=>c[i]===v)) {
+        return A[j].map((z,i)=>min(z,floor(A,i,h))).concat(h,c.slice(j+1));
+      }
+      if (c[j]>peak) peak=c[j];
+    }
+    throw new Error('未找到可用的后继列。');
+  }
+  function gate(m,c) {
+    const h=top(c), a=c.lastIndexOf(h);
+    requireThat(h && a>=0 && a<m, '控制式缺少坏根。');
+    return {m,c,h,a,w:m-a};
+  }
+  // AlgoCopy.copy and AlgoPredict.predict. The stored column at the
+  // first seam is already the decrement, so every later copy uses it
+  // directly. Only a virtual endpoint retains the raised column.
+  function copyColumn(A,a,d,old) {
+    const z=a+d, b=shift(old[a],a,d), out=old.slice(0,a);
+    for (let j=a;j<z;++j) out.push(min(A[z][j],floor(A,j,b)));
+    for (let j=a;j<old.length;++j) out.push(shift(old[j],a,d));
+    return out;
+  }
+  function at(A,g,i,virtual=false) {
+    const {m,c,a,w}=g;
+    if (i===m) return virtual ? c : lower(A,c);
+    const u=a+1+(i-a-1)%w;
+    return copyColumn(A,a,i-u,u===m && virtual ? c : A[u]);
+  }
+  function unfold(A,n,keep=false) {
+    const m=A.length-1;
+    if (m<0) return [];
+    const T=A.slice(0,m);
+    if (!top(A[m])) return T;
+    const g=gate(m,A[m]);
+    for (let i=m; i<m+n*g.w; ++i) T.push(at(T,g,i));
+    if (keep) T.push(at(T,g,T.length,true));
+    return T;
+  }
+  // The first failing prefix determines the previous standard generator.
+  // On a rewrite no column before f changes. The cached gate at f is
+  // therefore still valid, including when it starts inside the first block.
+  function locate(A,cache=[]) {
+    if (A.length<3) return null;
+    if (!cache.length) cache[2]=gate(1,up(A,A[1]));
+    for (let i=cache.length-1;i<A.length;i++) {
+      let g=cache[i];
+      const d=cmp(at(A,g,i),A[i]);
+      if (d<0) {
+        const {a,w}=g, v=a+Math.floor((i-a-1)/w)*w;
+        requireThat(a<v && v<i, '首次失配位置与复制周期不一致。');
+        return {...g,x:i,v,f:i-(v-a)};
+      }
+      if (d>0) g=gate(i,up(A,A[i]));
+      cache[i+1]=g;
+    }
+    return null;
+  }
+
+  // Project the last column through the copied block. A key inside the
+  // inserted reference rows rounds up to the original first contour row.
+  // An exit to an earlier block is cut at the first such parent.
+  function project(A,g) {
+    const {a,x,v,f}=g, d=v-a, c=A[x];
+    const u=new Array(f);
+    let stop=-1, kind='direct';
+    for (let j=f-1;j>=a;j--) {
+      const z=c[j+d],q=rootOfRow(z);
+      if (j===a && c.slice(a,v).some((e,i)=>e>floor(A,i+a,z))) {
+        stop=a;
+        if (a<=q && q<v) {
+          u[j]=key(tier(z),a);
+          kind='bridge';
+        } else {
+          u[j]=next(A,a,q===v ? moved(z,-d) : z);
+          kind='cap';
+        }
+        break;
+      }
+      if (q>=v) u[j]=moved(z,-d);
+      else if (q>=a) {
+        stop=j;
+        u[j]=key(tier(z),a);
+        kind='lift';
+        break;
+      } else u[j]=z;
+    }
+    if (stop>=0) {
+      const y=u[stop];
+      requireThat(u.slice(stop+1).every(e=>e<y),'投影后还有更高的未处理父项。');
+      for (let j=0;j<stop;j++) u[j]=min(A[stop][j],floor(A,j,y));
+    } else for (let j=0;j<a;j++) u[j]=c[j];
+
+    const k=top(u), r=u.lastIndexOf(k), F=A.slice(0,f).concat([u]);
+    // AlgoRestore.projected and seam_iff. Compare the actual projected
+    // interval, then decide retention by equality with its lower end.
+    requireThat(k && cmp(u,A[f])>0,'投影未使首个变化的列增加。');
+    const left=copyColumn(A,a,d,lower(A,u)), right=copyColumn(A,a,d,u);
+    requireThat(cmp(left,c)<0 && cmp(c,right)<=0,'末列不在投影区间内。');
+    const D=lower(A,c);
+    return {F,r,k,kind,stop,seam:!same(left,D),D};
+  }
+
+  function paste(A,t,F) {
+    const d=F.length-t;
+    return F.concat(A.slice(t).map(c=>{
+      const p=c.slice(0,Math.min(t,F.length));
+      if (d>0) p.push(...new Array(d).fill(0));
+      if (d<0) for (let i=F.length;i<t;++i) requireThat(!c[i],'待删区间仍有后段引用。');
+      return p.concat(c.slice(t).map(z=>shift(z,t,d)));
+    }));
+  }
+  function child(A,i,a) {
+    for (let j=a+1;j<i;j++) if (A[i][j]) return j;
+    requireThat(i>a && A[i][a], '底行祖先链未到达根列。');
+    return i;
+  }
+  function end(A,a,h) {
+    const i=A.findLastIndex(c=>c[a]>h);
+    if (i<0) return -1;
+    const b=child(A,i,a);
+    return A.findLastIndex((c,j)=>j===b || j>b && c[b]!==0);
+  }
+  // AlgoInsert.splitRow and AlgoTrim.trim. The last column is an
+  // ordinary copy truncated at its corrected peak. To the right of
+  // that parent the upper bound is strict.
+  function split(A,a,h,l) {
+    const c=A[l], m=top(c), y=c.lastIndexOf(m), r=rootOfRow(m);
+    const T=A.slice(0,a+1).concat([A[a].concat(h)]);
+    for (let i=a+1;i<l;++i) T.push(copyColumn(T,a,1,A[i]));
+    const raw=copyColumn(T,a,1,c);
+    const label=r===a && m<=h ? m : shift(m,a,1);
+    const z=y===a && m<=h && end(A,r,m)<=l ? a : y<a ? y : y+1;
+    T.push(raw.map((b,i)=>min(b,i<=z ? floor(T,i,label) : prev(T,i,label))));
+    return paste(A,l+1,T);
+  }
+  function change(A,g,protect=false) {
+    const {a,x,v,f,h}=g;
+    if (h===next(A,a,0)) return {Q:paste(A,v,A.slice(0,a)),kind:'sibling'};
+    const {F,r,k,kind,seam,stop,D}=project(A,g);
+    const b=child(A,x,a), more=x+1<A.length && A[x+1][b]!==0;
+    const q=rootOfRow(k), u=rootOfRow(h);
+    const low=r===a && k<h, cut=low && A[x][v]<k;
+    const cap=low && seam && !cut && D[v]<k;
+    const e0=low ? end(A,q,k) : -1, e2=end(A,a,h);
+    const e1=u<a ? end(A,u,h) : e2;
+    const active=more || (seam && !(cap && e0>x)), t=active ? b : x+1;
+    let root=a, mask=h, l=e2;
+    if (u<a && e1>=t && A.slice(t).some(c=>c[a]>=h)) {
+      root=u; l=e1;
+    }
+    if ((cut || cap && active && !more && e2<=x) && e0>=t) {
+      root=q; mask=k; l=e0;
+    }
+    const guard=l>=t;
+    // When an earlier row root is split, keep a final child of a if
+    // otherwise the projection could expose an internal lifting endpoint.
+    const spacer=protect && guard && root<q && q<=a && end(A,q,k)>=x;
+    if (spacer) {
+      const H=prev(A,a,h);
+      F.push(A[a].map((y,i)=>min(y,floor(A,i,H))).concat(H,new Array(f-a).fill(0)));
+    }
+    const Q=guard ? paste(split(A,root,mask,l),root+1,F) : paste(A,t,F);
+    return {Q,kind,b,active,guard,seam,stop,root,mask,l,spacer,exposed:cap && e0>x};
+  }
+
+  // A later gate G can be processed before the first global mismatch
+  // if G is reachable from the prefix with its f-th value raised by 1.
+  // Test that condition by the same prefix scan, starting at f. This
+  // avoids building long runs of identical left prefixes on some inputs.
+  function fromRaisedPrefix(A,f,g) {
+    if (f===g.m) return true;
+    let t=gate(f,up(A,A[f]));
+    for (let i=f+1;i<=g.m;i++) {
+      const d=cmp(at(A,t,i),i===g.m ? g.c : A[i]);
+      if (d<0) return false;
+      if (d>0 && i<g.m) t=gate(i,up(A,A[i]));
+    }
+    return true;
+  }
+  function laterGate(A,first) {
+    for (let m=A.length-2;m>first.m;m--) {
+      const g=gate(m,up(A,A[m]));
+      for (let x=m+1;x<A.length;x++) {
+        const d=cmp(at(A,g,x),A[x]);
+        if (d===0) continue;
+        if (d<0) {
+          const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w,f=x-v+a;
+          if (fromRaisedPrefix(A,f,g)) return {...g,x,v,f,relative:true};
+        }
+        break;
+      }
+    }
+    return first;
+  }
+  // First failing column, shortest return period. See shortest.md.
+  function shortestGate(A,first) {
+    const x=first.x;
+    let best=first;
+    search: for (let m=x-1;m>=1 && best.w>1;--m) {
+      const g=gate(m,up(A,A[m]));
+      if (g.w>=best.w) continue;
+      for (let j=m+1;j<x;j++) if (cmp(at(A,g,j),A[j])) continue search;
+      if (cmp(at(A,g,x),A[x])>=0) continue;
+      const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w;
+      best={...g,x,v,f:x-v+a};
+    }
+    requireThat(fromRaisedPrefix(A,best.f,best),'最短周期无法从相应前缀到达。');
+    return best;
+  }
+  // A full virtual copy is redundant. Its final bad root is the
+  // position of the previous last column. Match the entire table before
+  // contracting it. The cofinal identity (X^(1))[n] = X[n+1] applies.
+  function contract(A) {
+    const x=A.length-1, h=top(A[x]);
+    if (!h) return null;
+    const m=A[x].lastIndexOf(h), w=x-m, a=m-w;
+    if (a<0) return null;
+    const c=up(A,A[m]), g=gate(m,c);
+    if (g.a!==a || shift(g.h,a,w)!==h) return null;
+    for (let i=x;i>=m;--i) if (!same(A[i],at(A,g,i,i===x))) return null;
+    return {g:{...g,x,v:m,f:m},Q:A.slice(0,m).concat([c]),kind:'fold'};
+  }
+  // A compressed witness of membership in the standard family. Each
+  // round expands the current gate, takes a prefix, then performs D on
+  // its last column a specified number of times. A prefix is obtained by
+  // repeated expansion with zero copies. D lowers the last digit by one.
+  function standardPath(A,values) {
+    if (A.length<=1) return {seed:'1,2',deletions:2-A.length,rounds:[]};
+    const seed='1,'+(values[1]+1n), rounds=[], p=[], cuts=new Set([0n]);
+    let g=gate(1,up(A,A[1]));
+    function add(n,from,to) {
+      const copies=Math.ceil((n-g.m)/g.w);
+      rounds.push({column:g.m+1,root:g.a+1,copies,take:n,trim:g.m+copies*g.w-n,
+        from:String(from),to:String(to),lowerings:String(from-to)});
+    }
+    for (let i=0;i<A.length;i++) {
+      if (i>=2) {
+        const c=at(A,g,i),d=cmp(c,A[i]);
+        requireThat(d>=0,'输出在第 '+(i+1)+' 列超出标准式范围。');
+        if (d>0) {
+          const v=addProfile(p,c,cuts);
+          p.pop();
+          requireThat(v>values[i],'标准路径中的数值比较不一致。');
+          add(i+1,v,values[i]+1n);
+          g=gate(i,up(A,A[i]));
+        }
+      }
+      addProfile(p,A[i],cuts);
+    }
+    add(A.length,values.at(-1),values.at(-1));
+    return {seed,deletions:0,rounds};
+  }
+  const rowName = h => h ? {layer:String(tier(h)),rowRoot:rootOfRow(h)+1} : null;
+  function normalize(src,options={}) {
+    const input=read(src);
+    const cache=[], history=[], stats={relative:0,shortest:0,spacer:0,fold:0,sibling:0,direct:0,lift:0,cap:0,bridge:0,split:0,kept:0,exposed:0};
+    let steps=0, peak=input.length;
+    const maxColumns=options.maxColumns??Infinity, maxSteps=options.maxSteps??Infinity;
+    requireThat(input.length<=maxColumns, '输入超过本次计算的列数上限。');
+    // Bound the optional accelerator by a finite number of edits.
+    // From then on start the shortest-period procedure on the current word.
+    const fastLimit=options.shortcuts===false ? 0 : 2048+64*input.length;
+    let A=encode(input);
+    for (;;) {
+      let g=locate(A,cache);
+      if (!g) break;
+      requireThat(steps<maxSteps,'达到本次计算的改写次数上限，尚未得到标准式。');
+      const protect=steps>=fastLimit;
+      const short=protect ? null : contract(A);
+      if (protect) g=shortestGate(A,g);
+      else if (!short && options.relative!==false) g=laterGate(A,g);
+      const z=short||change(A,g,protect), Q=z.Q;
+      if (short) g=z.g;
+      requireThat(Q.length<=maxColumns,'中间式超过本次计算的列数上限，尚未得到标准式。');
+      requireThat(g.f<Q.length && cmp(Q[g.f],A[g.f])>0,'改写未使首个变化的列严格增加。');
+      if (options.verifySteps) decode(Q);
+      steps++;
+      peak=Math.max(peak,Q.length);
+      stats[z.kind]++;
+      if (g.relative) ++stats.relative;
+      if (protect) ++stats.shortest;
+      if (z.spacer) ++stats.spacer;
+      if (z.guard) ++stats.split;
+      if (z.active || z.guard) ++stats.kept;
+      if (z.exposed) ++stats.exposed;
+      if (history.length<(options.trace??0) || options.onStep) {
+        const log={step:steps,x:g.x+1,a:g.a+1,v:g.v+1,f:g.f+1,period:g.w,key:rowName(g.h),
+          kind:z.kind,relative:!!g.relative,shortest:protect,spacer:!!z.spacer,keep:!!(z.active||z.guard),exposed:!!z.exposed,
+          split:z.guard ? {at:z.root+1,through:z.l+1,key:rowName(z.mask)} : null,
+          before:A.length,after:Q.length};
+        if (options.includeWords!==false) log.result=decode(Q).join(',')||'∅';
+        if (history.length<(options.trace??0)) history.push(log);
+        if (options.onStep) options.onStep(log);
+      }
+      A=Q;
+      cache.length=g.f<2 ? 0 : Math.min(cache.length,g.f+1);
+      if (options.progress && (steps===1 || steps%100===0)) options.progress({steps,columns:A.length,peak});
+    }
+    // Check the numerical inverse on every column, then start the
+    // standardness test afresh, without reusing the rewrite cursor.
+    const result=decode(A);
+    requireThat(!locate(A),'结果未通过独立的标准性复查。');
+    const path=options.path===false ? null : standardPath(A,result);
+    return {input:input.join(',')||'∅',output:result.join(',')||'∅',standard:steps===0,
+      length:result.length,steps,peak,stats,history,path};
+  }
+  function expand(src,n,virtual=false) {
+    requireThat(Number.isSafeInteger(n)&&n>=0,'复制次数必须为非负安全整数。');
+    const word=read(src);
+    return decode(unfold(encode(word),n,virtual)).join(',')||'∅';
+  }
+  function isStandard(src) {
+    return !locate(encode(read(src)));
+  }
+  return {normalize,expand,isStandard,parse:read,
+    tables:{contract,laterGate,shortestGate,fromRaisedPrefix,encode,decode,unfold,locate,change,project,split,end,lower,up,gate,at,top,prev,next,key,rootOfRow,tier,sameTable,cmp}};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=OneYNormal;
+
+/* Independent finite checks using the original lifted mountain implementation.
+ * Rank equality for nonempty inputs with two matching expansions is a theorem
+ * in Tail.lean. The evaluations below are JavaScript, not a Lean elaborator.
+ */
+'use strict';
+function evidenceFor(OneYNormal,Y1) {
+function replayOriginal(goal,path) {
+  if (path.rounds.length>70 || path.rounds.some(c=>c.take>180)) return 'table';
+  let s=OneYNormal.parse(path.seed),compressed=false, allow=260;
+  const ensure=ok=>{ if (!ok) throw Error('原版山脉展开器未能复现这条生成路径。'); };
+  try {
+    for(let j=0;j<path.deletions;j++)s=Y1.expand(s,0).result;
+    for(const c of path.rounds){
+      ensure(s.length===c.column);
+      const p=Y1.expand(s,c.copies);
+      ensure(p.root && p.root.column===c.root-1 && p.result.length===c.take+c.trim);
+      s=p.result.slice(0,c.take);
+      const gap=BigInt(c.lowerings);
+      ensure(gap>=0n && s.at(-1)===BigInt(c.from) && s.at(-1)-gap===BigInt(c.to));
+      if (gap>BigInt(allow)) {
+        s[s.length-1]=BigInt(c.to);
+        compressed=true;
+      } else {
+        allow-=Number(gap);
+        for(let d=0n;d<gap;d++)s=Y1.expand(s,1).result.slice(0,c.take);
+        ensure(s.at(-1)===BigInt(c.to));
+      }
+    }
+    ensure((s.join(',')||'∅')===goal);
+    return compressed?'compressed':'native';
+  } catch(e) {
+    if(!/上限|过大|结果超过/.test(e.message)) throw e;
+    return 'table';
+  }
+}
+
+function sameRank(input,output) {
+  const x=OneYNormal.parse(input),y=OneYNormal.parse(output);
+  if(x.join(',')===y.join(','))return {kind:'identical'};
+  let ones=0;
+  while(x.at(-1)===1n && y.at(-1)===1n){
+    ++ones;x.pop();y.pop();
+  }
+  if(!x.length || !y.length || x.at(-1)===1n || y.at(-1)===1n)return {kind:'open'};
+  if(x.length>180 || y.length>180)return {kind:'budget'};
+  // The two widths would have to agree. The length difference then
+  // determines the only possible offset and its direction.
+  const flipped=x.length<y.length;
+  const [s,t]=flipped?[y,x]:[x,y];
+  try {
+    const a=Y1.expand(s,1);
+    if(!a.root)return {kind:'open'};
+    const w=s.length-1-a.root.column;
+    const d=(s.length-t.length)/w;
+    if(!w || !Number.isInteger(d))return {kind:'open'};
+    const t1=Y1.expand(t,1+d);
+    if(!t1.root || t.length-1-t1.root.column!==w || a.result.join(',')!==t1.result.join(','))
+      return {kind:'open'};
+    const b=Y1.expand(s,2),t2=Y1.expand(t,2+d);
+    if(b.result.join(',')!==t2.result.join(','))return {kind:'open'};
+    return {kind:'shift',offset:d,ones,flipped,period:w,first:a.result.join(','),second:b.result.join(',')};
+  } catch(e) {
+    if(!/上限|过大|结果超过/.test(e.message))throw e;
+    return {kind:'budget'};
+  }
+}
+return {replayOriginal,sameRank};
+}
+if(typeof module!=='undefined' && module.exports)module.exports=evidenceFor(require('./normal.js'),require('../engine.js'));
+
+'use strict';
+const {replayOriginal,sameRank}=evidenceFor(OneYNormal,Y1);
+self.onmessage=({data})=>{
+  const {words,steps,columns,trace,thorough,base}=data;
+  for (let i=0;i<words.length;i++) {
+    const item=words[i],start=performance.now();
+    let last=start;
+    const progress=p=>{
+      if (performance.now()-last<150) return;
+      last=performance.now();
+      self.postMessage({type:'progress',i,...p});
+    };
+    try {
+      const z=OneYNormal.normalize(item.word,{
+        maxColumns:columns,maxSteps:steps,trace:words.length===1?trace:0,
+        progress,verifySteps:thorough,shortcuts:!base
+      });
+      z.check=replayOriginal(z.output,z.path);
+      z.equality=sameRank(z.input,z.output);
+      if(z.steps && z.steps===z.stats.fold && z.equality.kind==='open')
+        throw Error('虚拟副本未通过原版展开器的两项判据，请保留输入以便检查。');
+      self.postMessage({type:'result',i,ms:performance.now()-start,z});
+    } catch(e) {
+      self.postMessage({type:'result',i,ms:performance.now()-start,error:e.message||String(e)});
+    }
+  }
+  self.postMessage({type:'done'});
+};
+</script>
+<script>/* Only canonical decimal expressions and integer counts enter the Lean file.
+ * The imported theorem reduces one concrete claim to a closed finite check.
+ */
+'use strict';
+function leanCertificate(items,base){
+  const list=txt=>{
+    if(txt==='∅')return '[]';
+    if(!/^1(?:,[1-9][0-9]*)*$/.test(txt))throw Error('序列无法按十进制输出。');
+    return '['+txt+']';
+  };
+  const lines=[
+    'import cli.Certificate',
+    '',
+    '/- 将此文件与独立源码包的 lakefile.toml 放在同一目录。首次执行 lake build。',
+    '   用 lake env lean -s 65536 Y1Cases.lean 检查每条结论。',
+    '   最后一步由 Lean 内核归约。若计算资源不足，可以另用 --record 复核 JSON。 -/',
+    'namespace Y1Cases',
+    'open OneY.Normalization OneY.Numeric',
+    'open ZeroY (Expr)',
+    'set_option autoImplicit false',
+    'set_option maxRecDepth 10000',
+    'set_option maxHeartbeats 6000000',
+    ''
+  ];
+  if(!items.length)throw Error('请先计算。');
+  items.forEach(({z},i)=>{
+    if(!z||!Number.isSafeInteger(z.steps)||z.steps<0)throw Error('只有全部完成后才能导出 Lean 文件。');
+    const a=list(z.input),b=list(z.output),k=i+1,large=/[0-9]{4}/.test(a+b);
+    lines.push(
+      'def input'+k+' : Expr := ⟨'+a+',by simp [ZeroY.Legal]⟩',
+      'def output'+k+' : Expr := ⟨'+b+',by simp [ZeroY.Legal]⟩',
+      '',
+      'theorem result'+k+' : Generated output'+k+' ∧ rank output'+k+' = rank input'+k+' ∧',
+      '    Machine.normalizeLarge input'+k+' = output'+k+' := by',
+      '  apply Y1Check.Certificate.sound (large := '+large+') (base := '+!!base+') (n := '+z.steps+')',
+      '  decide +kernel',
+      '',
+      '#print axioms result'+k,
+      ''
+    );
+  });
+  lines.push('end Y1Cases','');
+  return lines.join('\n');
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=leanCertificate;
+
+'use strict';
+const $=id=>document.getElementById(id);
+const make=(tag,cls,text)=>{
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!==undefined)e.textContent=text;
+  return e;
+};
+const wordsOf=()=>$('input').value.split(/\r?\n/).map((word,i)=>({word:word.trim(),line:i+1})).filter(d=>d.word);
+const engineURL=URL.createObjectURL(new Blob([$('core').textContent],{type:'text/javascript'}));
+let many=false,worker=null,items=[],busy=false,tab='changes',timer,configuration;
+const defaultSettings={columns:640,steps:250000,trace:40,thorough:false,base:false};
+configuration={...defaultSettings};
+function toast(msg){
+  $('toast').textContent=msg;$('toast').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2400);
+}
+function state(s,cls=''){
+  $('status').textContent=s;$('status').className='badge '+cls;
+}
+function output(s,cls='info'){
+  $('answer').textContent=s;$('answer').className=cls;
+}
+function enable(ok,valid=false){
+  $('copyBtn').disabled=!valid;
+  $('fillBtn').disabled=!valid;
+  $('saveBtn').disabled=!ok;
+  $('leanBtn').disabled=!valid;
+}
+function reset(){
+  if(worker)worker.terminate();
+  worker=null;busy=false;
+  $('run').disabled=false;
+  $('stop').hidden=true;$('key').hidden=false;
+}
+function clearOutput(){
+  reset();
+  state('待计算');output('标准化结果将在这里显示。');
+  $('meta').replaceChildren();$('note').textContent='';
+  $('inspect').hidden=true;$('detail').replaceChildren();
+  items=[];enable(false);
+}
+function setMode(b){
+  if(b===many)return;
+  clearOutput();many=b;
+  $('one').setAttribute('aria-pressed',String(!b));$('many').setAttribute('aria-pressed',String(b));
+  $('hint').textContent=b?'每行一式，空行跳过，空式写 ∅':'以 1 开头，逗号或空格分隔，空式写 ∅';
+  $('input').rows=b?5:3;
+  $('outLabel').textContent=b?'批量结果':'标准式';
+  if(!b&&wordsOf().length>1)toast('单条模式下请只保留一式。');
+}
+function stat(label,v){
+  const d=make('span',null,label);
+  d.append(make('b',null,v));$('meta').append(d);
+}
+function verifyText(check){
+  return {native:'原版山脉展开器已重放',compressed:'山脉展开器已核对，减 1 步骤做了压缩',table:'仅祖先表检查'}[check];
+}
+function printRow(item){
+  const row=make('div','item');
+  row.append(make('span','number',item.line),make('span',item.error?'error':'word',item.error||item.z.output));
+  $('answer').append(row);
+}
+function single(item){
+  if(item.error){
+    state('未完成','fail');output(item.error,'error');
+    $('note').textContent=item.error.includes('上限')?'可在计算设置中调大相应上限。':'请核对输入。没有输出未经核验的中间结果。';
+    return;
+  }
+  const z=item.z, s=z.output;
+  state(z.standard?'原式已标准':'已改写','pass');
+  output(s,s.length>130?'long':s.length>22?'medium':'');
+  stat('结果项数',z.length);stat('改写次数',z.steps);stat('最多列数',z.peak);
+  $('note').textContent='从 ('+z.path.seed+') 可达，生成路径共 '+z.path.rounds.length+' 轮。'+(z.standard?'':rankText(z)+'。');
+}
+function finish(stopped=false){
+  reset();
+  const done=items.filter(d=>d.z||d.error), count=done.filter(d=>d.z).length;
+  const valid=count===items.length;
+  if(!many){
+    if(stopped){state('已停止');output('计算已停止。');items=[];return}
+    single(items[0]);
+  }else{
+    state(stopped?'已停止':count===items.length?'已完成':'部分未完成',stopped?'':valid?'pass':'fail');
+    stat('共',items.length+' 条');stat('完成',count);stat('失败',done.length-count);
+    $('note').textContent=valid?'结果与原序列按行对应。':'请查看各行提示。可保存记录查看已完成的结果。';
+  }
+  enable(count>0,valid);
+  if(count){
+    $('inspect').hidden=false;
+    $('changes').textContent=many?'逐条结果':'改写过程';
+    $('route').hidden=$('equality').hidden=many;
+    switchTab(!many&&items[0].z.standard?'route':'changes');
+  }
+}
+function run(){
+  clearOutput();
+  items=wordsOf();
+  if(!items.length||!many&&items.length>1){
+    state('请检查输入','fail');output(!items.length?'请输入一个 1-Y 序列。空式请写 ∅。':'检测到多条输入，请切换到批量模式。','error');return;
+  }
+  state('正在计算','busy');output(many?'':'正在读入祖先关系…',many?'batch':'info');
+  $('run').disabled=true;$('stop').hidden=false;$('key').hidden=true;
+  busy=true;
+  const fail=msg=>{clearOutput();state('无法计算','fail');output(msg,'error')};
+  try {
+    const w=worker=new Worker(engineURL);
+    w.onerror=e=>{ if(worker===w)fail('计算线程出错。'+(e.message||'请用新版 Chrome、Edge 或 Firefox 打开。')); };
+    w.onmessage=({data})=>{
+      if(worker!==w)return;
+      const {type,i}=data;
+      if(type==='progress'){
+        const msg='第 '+data.steps+' 步，当前 '+data.columns+' 列';
+        if(many)state('第 '+(i+1)+' 条 · '+msg,'busy');else output(msg+'…');
+      }else if(type==='result'){
+        const t=items[i];Object.assign(t,{z:data.z,error:data.error,ms:data.ms});
+        if(many){printRow(t);state((i+1)+' / '+items.length,'busy')}
+      }else if(type==='done')finish();
+    };
+    currentConfig={...configuration};w.postMessage({words:items,...currentConfig});
+  } catch(e) {fail('请用支持本地计算线程的浏览器打开。'+e.message)}
+}
+function renderStep(num,title,explanation){
+  const row=make('div','step'), body=make('div'), line=make('div','caption');
+  line.append(make('strong',null,title),make('span',null,explanation));body.append(line);
+  row.append(make('div','stepNo',num),body);$('detail').append(row);
+  return body;
+}
+function renderChanges(z){
+  const names={sibling:'消去重复的兄弟分支',direct:'投影',cap:'截去越界关系',lift:'还原提升行',bridge:'回到轮廓行',fold:'收回虚拟副本'};
+  if(!z.steps){
+    $('detail').append(make('p',null,'原式已经是标准式，无需改写。可以在生成路径中查看其来源。'));return;
+  }
+  for(const h of z.history){
+    const desc=h.kind==='fold'?'第 '+h.f+' 列还原为末项。':'第 '+h.x+' 列超出展开，改写第 '+h.f+' 列。';
+    const body=renderStep(h.step,names[h.kind]+(h.split?'并分列':''),desc);
+    const seq=make('div','word');
+    const s=h.result.split(',');
+    if(h.f>1)seq.append(s.slice(0,h.f-1).join(',')+',');
+    seq.append(make('mark',null,s[h.f-1]));
+    if(h.f<s.length)seq.append(','+s.slice(h.f).join(','));
+    body.append(seq);
+    if(h.keep||h.split||h.exposed||h.relative||h.shortest){
+      const a=[];
+      if(h.shortest)a.push('首次越界，最短周期 '+h.period);
+      if(h.relative)a.push('已核对局部生成路径');
+      if(h.keep)a.push('保留原分支');
+      if(h.split)a.push('在原第 '+h.split.at+' 列后分列，处理至第 '+h.split.through+' 列');
+      if(h.spacer)a.push('在投影后补一列作为第 '+h.a+' 列的末孩子');
+      if(h.exposed)a.push('后段可再次提升');
+      body.append(make('p','small',a.join('，')+'。'));
+    }
+  }
+  if(z.steps===z.stats.fold)$('detail').append(make('p',null,'每次收回虚拟副本，原式复制 n 份的结果就等于改写后复制 n+1 份的结果。基本列共尾，秩保持不变。'));
+  if(z.steps>z.history.length)$('detail').append(make('p',null,'共 '+z.steps+' 步，记录了前 '+z.history.length+' 步。可在计算设置中调整。'));
+  if(z.history.length)$('detail').append(make('p','fine','高亮处是每次改写中最先改变的列。列号从 1 起，每一步按改写前的序列定位。'));
+}
+
+function rankText(z){
+  return {identical:'输入输出相同',shift:'两项判据通过',open:'两项判据不适用',budget:'超出核对预算'}[z.equality.kind];
+}
+function renderEquality(z){
+  const p=z.equality, box=$('detail');
+  const para=(s,cls)=>box.append(make('p',cls,s));
+  if(p.kind==='identical'){
+    para('输入已经标准。输入与输出逐项相等，所以同秩。');
+    return;
+  }
+  if(p.kind!=='shift'){
+    para(p.kind==='budget'?'这组输入超出原版山脉展开器的核对预算。':'这组输入不能直接用两项判据确认。不同基本列仍可能具有相同的上确界。');
+    if(z.steps===z.stats.fold)para('本次只收回了完整虚拟副本。按祖先表的复制公式，每收回一份，基本列的下标相差 1。');
+    else para('Lean 已证明标准化算法的各个改写分支都保秩。这里的两项判据是对网页计算结果的额外检查。判据未能确认时，不能据此断定两式异秩。');
+    para('可以点“记录”导出本次计算，在配套源码包中用 Lean 重新计算标准式并复核生成路径。具体命令见使用说明。','fine');
+    return;
+  }
+  const a=p.flipped?'Y':'X',b=p.flipped?'X':'Y',d=p.offset;
+  para(p.ones?'同时去掉输入与输出末尾的 '+p.ones+' 个 1，得到 X 与 Y。末尾每加一个 1，秩取一次后继。':'记输入为 X，输出为 Y。方括号内的数是坏部的复制份数。');
+  for(const n of [1,2]){
+    const line=renderStep(n,a+'['+n+'] = '+b+'['+(n+d)+']','');
+    line.append(make('div','word',n===1?p.first:p.second));
+  }
+  para('两次原版展开均吻合。由两项判据，对任意自然数 n 都有 '+a+'[n] = '+b+'[n'+(d?'+'+d:'')+']。'+(d?'去掉基本列开头有限项不改变秩。':'')+'因此输入与输出同秩。');
+  para('判据已在 Lean 4 的 Tail.lean 中证明。上面两组数值由本页内置的原版山脉展开器计算。','fine');
+}
+function renderRoute(z){
+  const p=z.path;
+  const intro=make('p');intro.append('从种子 ',make('strong','word',p.seed),' 开始。');
+  if(p.deletions)intro.append('用零份展开连续删除 '+p.deletions+' 个末项，即得 '+z.output+'。');
+  $('detail').append(intro);
+  p.rounds.forEach((c,i)=>{
+    let s='复制 '+c.copies+' 份';
+    if(c.trim)s+='，删去末尾 '+c.trim+' 项';
+    s+='，保留 '+c.take+' 项。';
+    if(c.lowerings!=='0')s+='末项从 '+c.from+' 减至 '+c.to+'。';
+    renderStep(i+1,'根列 '+c.root,s);
+  });
+  if(!p.deletions)$('detail').append(make('p','fine','每次删除末项相当于展开零份。每减 1 一次，展开一份再截回原长度。'));
+  $('detail').append(make('p','fine','这条路径核验输出可达。它不能单独证明输入与输出同秩。'));
+}
+function switchTab(key){
+  tab=key;
+  for(const name of ['changes','route','equality'])$(name).setAttribute('aria-pressed',String(key===name));
+  $('detail').replaceChildren();
+  if(many){
+    $('proofState').textContent='按原输入行号排列';
+    for(const t of items){
+      const r=make('div','batchRow'),u=t.z;
+      r.append(make('span','',t.line),make('span','word',t.word),make('span',u?'word':'error',u?u.output:t.error||'未计算'),
+        make('span','small',u?u.steps?u.steps+' 步 · '+rankText(u):'原式已标准':''));
+      $('detail').append(r);
+    }
+    return;
+  }
+  const z=items[0]?.z;
+  if(!z)return;
+  $('proofState').textContent=key==='equality'?rankText(z):verifyText(z.check);
+  if(key==='changes')renderChanges(z);else if(key==='equality')renderEquality(z);else renderRoute(z);
+}
+function results(){
+  return items.filter(t=>t.z).map(t=>t.z.output).join('\n');
+}
+async function copyResult(){
+  const s=results();
+  try{
+    await navigator.clipboard.writeText(s);
+  }catch(e){
+    const input=make('textarea');
+    input.value=s;input.style.position='fixed';input.style.top='0';input.style.opacity='0';
+    document.body.append(input);input.select();
+    let copied=false;
+    try{copied=document.execCommand('copy')}finally{input.remove()}
+    if(!copied){toast('无法访问剪贴板，请手动选择结果复制。');return}
+  }
+  toast('已复制标准式');
+}
+function download(name,text,type){
+  const data=new Blob([text],{type:type+';charset=utf-8'});
+  const link=make('a');link.href=URL.createObjectURL(data);link.download=name;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+}
+function saveRecord(){
+  const bundle={format:'1-Y-normalization-v1',settings:currentConfig,items};
+  download('1-Y标准化记录.json',JSON.stringify(bundle,null,2),'application/json');
+}
+function saveLean(){
+  try{
+    download('Y1Cases.lean',leanCertificate(items,currentConfig.base),'text/plain');
+    toast('已导出 Lean 文件。检查命令见使用说明。');
+  }catch(e){toast(e.message)}
+}
+let currentConfig={...configuration};
+function configFill(v){
+  for(const name of ['columns','steps','trace'])$(name).value=v[name];
+  $('base').checked=v.base;$('thorough').checked=v.thorough;
+}
+$('configBtn').onclick=()=>{configFill(configuration);$('settings').returnValue='cancel';$('settings').showModal()};
+$('defaults').onclick=()=>configFill(defaultSettings);
+$('settings').onclose=()=>{
+  if($('settings').returnValue!=='ok')return;
+  for(const name of ['columns','steps','trace'])configuration[name]=+$(name).value;
+  configuration.base=$('base').checked;configuration.thorough=$('thorough').checked;
+  toast('已保存设置，下次计算生效。');
+};
+$('helpBtn').onclick=()=>$('guide').showModal();
+$('guideClose').onclick=()=>$('guide').close();
+$('one').onclick=()=>setMode(false);$('many').onclick=()=>setMode(true);
+$('input').oninput=clearOutput;
+$('input').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}};
+$('run').onclick=run;$('stop').onclick=()=>finish(true);
+$('clear').onclick=()=>{$('input').value='';clearOutput();$('input').focus()};
+$('copyBtn').onclick=copyResult;
+$('fillBtn').onclick=()=>{$('input').value=results();run()};
+$('saveBtn').onclick=saveRecord;
+$('leanBtn').onclick=saveLean;
+$('changes').onclick=()=>switchTab('changes');$('route').onclick=()=>switchTab('route');
+$('equality').onclick=()=>switchTab('equality');
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{
+  if(many){
+    const old=$('input').value.trim();
+    $('input').value=old?old+'\n'+b.dataset.s:b.dataset.s;
+  }else $('input').value=b.dataset.s;
+  run();
+};
+run();
+</script>
+</body>
+</html>

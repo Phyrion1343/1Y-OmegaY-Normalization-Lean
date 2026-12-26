@@ -1,0 +1,2771 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f7f3">
+<title>1-Y 与 ω-Y 互译器</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#f6f7f3;--ink:#132e34;--mute:#566b70;--light:#dbe2dc;--teal:#05685c;--mist:#edf6f1;--serif:Georgia,"Times New Roman","Songti SC",SimSun,serif;--mono:"Cascadia Mono",Consolas,"SFMono-Regular",monospace;--body:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{width:min(1020px,100% - 86px);margin:auto}
+[hidden]{display:none!important}
+.symbols{position:absolute;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+button,textarea,select{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:none;border:0;cursor:pointer;transition:background .16s,border-color .16s,color .16s;padding:0;white-space:nowrap}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #75bbb0;outline-offset:3px}
+.ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px;flex:none}
+h1,h2,h3,p{margin:0}
+header{border-bottom:1px solid var(--light)}
+header>.row{height:67px}
+.brand,.offline,.outputLabel,.actions,.facts,#metrics,.examples,.tabline,#tabs,.recordTop{display:flex;gap:10px;align-items:center}
+.brand{font-size:16px;font-weight:650;letter-spacing:.09em}
+.brand svg{color:var(--teal);width:32px}
+.headRight{gap:28px}
+.offline{font-size:13px;color:var(--mute);gap:7px}
+.offline b{background:#328570;width:7px;height:7px;border-radius:50%}
+.link,.quiet{font-size:14px;color:var(--mute);min-height:32px}
+.link{font-size:13px}
+.quiet:not(:disabled):hover,.link:hover{color:var(--teal);text-decoration:underline;text-underline-offset:5px}
+.intro{display:flex;align-items:center;justify-content:space-between;padding:24px 3px 23px;gap:18px}
+h1{font-size:clamp(28px,3.4vw,39px);font-weight:680;line-height:1.3;letter-spacing:-.03em}
+h1 span{font:normal 1.32em/1.15 var(--serif);letter-spacing:-.055em;vertical-align:-.03em;margin-right:4px}
+.intro p{color:var(--mute);margin-top:11px}
+.plot{width:min(32%,285px);flex:none}
+.plot svg{width:100%;height:auto;display:block}
+.work{border:1px solid #d5dfd9;box-shadow:0 6px 20px #233f3510,0 1px 2px #233f3505;background:white;border-radius:17px;overflow:hidden}
+.source,.target{padding:21px 29px 24px}
+label,h2{font-size:16px;font-weight:650}
+.field{position:relative;margin:11px 0 8px;display:flex;gap:12px;align-items:stretch}
+textarea{display:block;flex:1;width:100%;border:1px solid #c6d3ce;border-radius:10px;font:22px/1.42 var(--mono);padding:15px 18px;resize:vertical;min-height:65px;height:65px;outline:none;transition:border-color .16s,box-shadow .16s;overflow-wrap:anywhere}
+textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px #05706318}
+textarea::placeholder{font:15px/1.8 var(--body);color:#84928e}
+.primary{background:var(--teal);color:white;padding:12px 27px;gap:18px;border-radius:10px;font-size:16px;font-weight:600;min-height:48px;min-width:145px}
+.primary .ico{height:21px;width:21px}
+.primary:hover{background:#034d44}
+.primary.cancel{background:#805027}
+.tips{color:#687a7c;font-size:13px}
+.keys{font-size:12px}
+.examples{flex-wrap:wrap;gap:7px 9px;margin-top:20px}
+.examples>span{font-size:13px;color:var(--mute);margin-right:2px}
+.chip{border:1px solid #e0e6e1;background:#f9faf8;font:14px/1.35 var(--mono);border-radius:6px;padding:6px 11px}
+.chip:hover{border-color:#90b5a9;background:var(--mist);color:var(--teal)}
+.target{background:var(--mist);border-top:1px solid #d8e8df;color:#094d45;padding-bottom:22px}
+.target[data-state="error"]{background:#fff4eb;color:#973b1d;border-color:#eddcd1}
+.target[data-state="blank"]{background:#f6f8f7;color:var(--mute)}
+.target .row:first-child{flex-wrap:wrap}
+#state{font-size:12px;background:#d4ebe0;border-radius:5px;padding:2px 8px;color:#106050}
+#state:empty{display:none}
+.actions{gap:8px}
+.secondary{border-radius:7px;background:#ffffffa8;border:1px solid #c8ddd3;color:#235c52;padding:6px 12px;font-size:14px}
+.secondary:not(:disabled):hover{background:white;border-color:#94b7aa}
+#answer{display:block;font:600 32px/1.36 var(--mono);word-break:break-all;letter-spacing:-.025em;margin:13px 0 18px;white-space:pre-wrap}
+#target:not([data-state="ok"]) #answer{font:16px/1.5 var(--body);letter-spacing:0;word-break:normal;overflow-wrap:anywhere}
+#answer.many{font-size:18px;max-height:235px;overflow:auto}
+#metrics,.facts,#check{flex-wrap:wrap;font-size:13px;color:#41635e}
+#metrics{gap:0}
+#metrics span+span:before{content:"";display:inline-block;height:11px;width:1px;background:#b4ccc3;margin:0 14px;vertical-align:0}
+#check{display:inline-flex;align-items:center;gap:5px;color:var(--teal)}
+#check.limit{color:#895123}
+#progress{font-size:14px;color:var(--mute);margin:14px 2px}
+#detail{margin:21px 2px 0}
+.tabline{border-bottom:1px solid #d3dcd6;justify-content:space-between;align-items:stretch;gap:5px}
+#tabs{gap:29px;max-width:100%;flex-wrap:wrap}
+#tabs button{position:relative;display:flex;min-height:54px;gap:7px;color:var(--mute);font-size:15px}
+#tabs button b{padding:0 6px;font:13px/1.55 var(--mono);color:#4b615f;border-radius:5px;background:#e5eae6}
+#tabs button[aria-selected=true]{font-weight:650;color:var(--teal)}
+#tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--teal);border-radius:3px}
+#tabs button[aria-selected=true] b{background:#d9ebe2;color:var(--teal)}
+#panel{padding:6px 0 0;min-height:80px}
+.entry{position:relative;display:flex;gap:17px;padding:18px 0;border-bottom:1px solid #dfe5df}
+.number{display:flex;justify-content:center;align-items:center;font:15px/1 var(--mono);color:var(--teal);flex:none;width:29px;height:29px;border:1px solid #cfdfd9;background:#f0f5f1;border-radius:50%}
+.entry>div{min-width:0;flex:1}
+.entry h3{font:600 15px/1.7 var(--body)}
+.entry p,.note{color:var(--mute);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.entry code,.note code{display:block;color:#17363b;overflow-wrap:anywhere;font:17px/1.6 var(--mono);margin:6px 0 0}
+.note{padding:12px 0}
+.note strong{color:var(--ink)}
+.recordTop{flex-wrap:wrap;gap:5px 11px}
+.recordTop>span{color:#516760;background:#e6ede8;padding:1px 8px;border-radius:4px;font-size:12px}
+#scope{font-size:13px;color:#647778;margin:20px 2px 40px}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:10px;background:#173e39;color:white;font-size:14px;width:max-content;max-width:90vw}
+dialog{color:var(--ink);font:15px/1.75 var(--body);width:min(610px,94vw);max-height:87dvh;background:#fff;border:1px solid #c2cec9;padding:20px 28px 29px;border-radius:16px}
+dialog::backdrop{background:#173f404f;backdrop-filter:blur(3px)}
+dialog h2{font-size:21px}
+dialog h3{font-size:16px;margin:15px 0 4px}
+dialog p{color:var(--mute)}
+dialog code{background:var(--mist);padding:2px 4px;color:var(--teal);border-radius:4px;overflow-wrap:anywhere}
+#guideClose .ico{width:21px;height:21px}
+.bad{color:#993b1a!important}
+#panel .choose{font-size:13px;color:var(--teal);margin-top:4px;text-decoration:underline;text-underline-offset:3px}
+#panel .choose:hover{color:#00382e}
+@media(max-width:780px){
+.wrap{width:calc(100% - 44px)}
+.keys{display:none}
+.intro{padding:26px 0}
+.intro p{font-size:14px}
+.source,.target{padding:20px}
+#tabs{gap:18px}
+#answer{font-size:27px}
+.primary{min-width:122px;padding:12px 20px;gap:11px}
+.facts{gap:8px}
+}
+@media(max-width:595px){
+.wrap{width:calc(100% - 28px)}
+header>.row{height:55px}
+.headRight{gap:14px}
+.brand{font-size:15px;gap:6px}
+.brand svg{width:26px}
+.offline{font-size:12px}
+.quiet{font-size:13px}
+.intro{padding:21px 3px}
+.intro p{font-size:13px;margin-top:6px}
+.plot{display:none}
+.work{border-radius:13px}
+.source,.target{padding:15px 16px 18px}
+.field{flex-wrap:wrap;gap:10px;margin-top:8px}
+textarea{flex:auto;font-size:19px;padding:12px;height:62px;min-height:55px}
+.primary{width:100%;min-height:44px;padding-block:8px}
+.tips,.examples>span{font-size:12px}
+.examples{margin-top:13px;gap:6px}
+.chip{padding:6px 8px;font-size:12px}
+.actions{gap:5px}
+.secondary{font-size:13px;gap:4px;padding:5px 8px}
+.secondary .ico{width:15px}
+.row{gap:7px}
+.outputLabel{gap:6px}
+#state{padding:2px 5px}
+#metrics span+span:before{margin:0 9px}
+#answer{font-size:25px;margin:12px 0}
+#answer.many{font-size:16px}
+#metrics,#check{font-size:12px}
+#detail{margin:14px 1px 0}
+#tabs{gap:15px;row-gap:0}
+#tabs button{font-size:14px;min-height:44px;gap:5px}
+#tabs button b{font-size:12px}
+.tabline{flex-wrap:wrap}
+#export{align-self:center}
+.entry{padding:13px 0;gap:10px}
+.entry p,.note{font-size:13px}
+.entry code{font-size:16px}
+#scope{font-size:12px}
+dialog{padding:16px}
+}
+@media(max-width:430px){
+#export{font-size:0;gap:0;min-width:30px}
+#export .ico{width:19px;height:19px}
+#metrics{row-gap:3px}
+#tabs{gap:12px}
+}
+@media(max-width:365px){
+.offline{display:none}
+.secondary span{font-size:12px}
+.secondary{padding:5px}
+#tabs{column-gap:9px}
+#tabs button{font-size:13px}
+#tabs button b{padding-inline:3px}
+}
+.entry details{font-size:13px;color:var(--mute);margin-top:5px}
+.entry summary{cursor:pointer;display:list-item;width:fit-content}
+.entry details[open] summary{color:var(--teal)}
+.entry details p{font-size:13px}
+
+.recordTop{overflow-wrap:anywhere}
+
+.sourceTools{display:flex;align-items:center;gap:18px}
+#policy{border:1px solid #c9dbd4;padding:3px 8px;border-radius:6px;background:#f9fbfa;color:var(--teal);font-size:13px;cursor:pointer}
+#policy:hover{border-color:#90b5a9;background:var(--mist)}
+#samples .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left}
+#tabs button{border-radius:1px}
+@media(max-width:680px){
+ .sourceTools{gap:11px}
+ #policy{padding:4px 5px}
+ #tabs{row-gap:0}
+ .tabline:has([data-key="core"]){display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .tabline:has([data-key="core"]) #tabs button{min-height:38px}
+}
+.target[data-state="outside"]{background:#f4f7fb;color:#244360;border-color:#d7e4ee}
+@media(max-width:420px){
+ #tabs:has([data-key="core"]):not(:has([data-key="batch"])){display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:22px}
+ #tabs button{width:max-content}
+}
+.source{position:relative}#modes{display:inline-flex;gap:3px;border-radius:9px;padding:3px;background:#eef2ef;margin:1px 0 3px}#modes button{font-weight:600;padding:5px 17px;border-radius:7px;font-family:var(--body);font-size:15px;color:var(--mute)}#modes button[aria-pressed=true]{background:#fff;color:var(--teal);box-shadow:0 1px 4px #123b2823}#modes button:hover{color:var(--teal)}.recordTop{overflow-wrap:anywhere}@media(max-width:450px){#modes button{font-size:14px;padding:6px 14px}h1{font-size:26px}.target .secondary span{font-size:12px}#outputLabel{font-size:15px}}</style>
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5H5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5l7 7-7 7"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.4 1.1-2 1.4-2 2.8m0 2.5v.25"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<header><div class="wrap row">
+ <div class="brand"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M2 26 12 15v11L29 5v21M12 15 29 13"/><g fill="currentColor"><circle cx="2.5" cy="26" r="2.2"/><circle cx="12" cy="15" r="2.6"/><circle cx="12" cy="26" r="2.6"/><circle cx="29" cy="5" r="2.6"/><circle cx="29" cy="26" r="2.6"/></g></svg><span>山脉序列</span></div>
+ <div class="row headRight"><span class="offline"><b></b>离线计算</span><button id="helpBtn" class="quiet"><svg class="ico"><use href="#help"/></svg>使用说明</button></div>
+</div></header>
+<main class="wrap">
+<section class="intro">
+ <div><h1><span>1-Y</span> 与 <span>ω-Y</span> 互译器</h1>
+ <p id="introText">在全部 1-Y 标准式和 ω-Y 的 (1,4) 以下初段之间转换。</p></div>
+ <div class="plot"><svg viewBox="0 0 285 133" role="img" aria-label="1,3,10,37 的 ω-Y 山脉，最高行为 ω 乘 3"><path d="M27 99H276M27 66H276M27 33H276M27 11H276" stroke="#d2e0db" stroke-dasharray="2.5 4"/><path d="M34 110L110 99L110 110M34 110L110 66L110 99M110 110L186 99L186 110M110 99L186 88L186 99M110 99L186 66L186 88M110 66L186 55L186 66M110 66L186 33L186 55M186 110L262 99L262 110M186 99L262 88L262 99M186 88L262 77L262 88M186 88L262 66L262 77M186 66L262 55L262 66M186 55L262 44L262 55M186 55L262 33L262 44M186 33L262 22L262 33M186 33L262 11L262 22" fill="none" stroke="#79a69b" stroke-width="1.28"/><g stroke="#f6f7f3" stroke-width="0.8" fill="#107466"><circle cx="34" cy="110" r="3.2"/><circle cx="110" cy="110" r="3.2"/><circle cx="110" cy="99" r="2.3"/><circle cx="110" cy="66" r="2.3"/><circle cx="186" cy="110" r="3.2"/><circle cx="186" cy="99" r="2.3"/><circle cx="186" cy="88" r="2.3"/><circle cx="186" cy="66" r="2.3"/><circle cx="186" cy="55" r="2.3"/><circle cx="186" cy="33" r="2.3"/><circle cx="262" cy="110" r="3.2"/><circle cx="262" cy="99" r="2.3"/><circle cx="262" cy="88" r="2.3"/><circle cx="262" cy="77" r="2.3"/><circle cx="262" cy="66" r="2.3"/><circle cx="262" cy="55" r="2.3"/><circle cx="262" cy="44" r="2.3"/><circle cx="262" cy="33" r="2.3"/><circle cx="262" cy="22" r="2.3"/><circle cx="262" cy="11" r="2.3"/></g><g font-family="Georgia,serif" fill="#456963" text-anchor="middle" font-size="12"><text x="34" y="128">1</text><text x="110" y="128">3</text><text x="186" y="128">10</text><text x="262" y="128">37</text><text x="13" y="102">1</text><text x="13" y="69">ω</text><text x="13" y="36">ω·2</text><text x="13" y="14">ω·3</text></g></svg></div>
+</section>
+<section class="work" aria-label="序列互译">
+ <div class="source">
+  <div class="row"><label for="input" id="label">输入序列</label><div class="sourceTools"><button class="link" id="clear">清空</button></div></div>
+  <div id="modes" role="group" aria-label="转换方向"><button data-from="1-Y" aria-pressed="true">1-Y　→　ω-Y</button><button data-from="ω-Y" aria-pressed="false">ω-Y　→　1-Y</button></div>
+  <div class="field">
+   <textarea id="input" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="以 1 开头，每行一式。空式请写 ∅" aria-describedby="tips">1,4,5,6</textarea>
+   <button class="primary" id="go"><span id="goLabel">转换</span><svg class="ico"><use href="#arrow"/></svg></button>
+  </div>
+  <div class="row tips" id="tips"><span id="tipText">逗号或空格分隔，支持多行批量输入</span><span class="keys">Enter 计算　Shift + Enter 换行</span></div>
+  <div class="examples" id="samples" aria-label="载入示例"></div>
+ </div>
+ <div class="target" id="target" data-state="blank">
+  <div class="row"><div class="outputLabel"><h2 id="outputLabel">标准式</h2><span id="state"></span></div>
+   <div class="actions"><button class="secondary" id="copyBtn" disabled><svg class="ico"><use href="#copy"/></svg><span>复制</span></button>
+    <button class="secondary" id="reuse" disabled><svg class="ico"><use href="#again"/></svg><span>反向</span></button></div></div>
+  <output id="answer" aria-live="polite"></output>
+  <div class="row facts"><div id="metrics"></div><span id="check"></span></div>
+ </div>
+</section>
+<div id="progress" hidden role="status"></div>
+<section id="detail" hidden>
+ <div class="tabline">
+  <div id="tabs" role="tablist" aria-label="记录"></div>
+  <button id="export" aria-label="导出记录" class="quiet" title="导出 JSON 记录"><svg class="ico"><use href="#save"/></svg>导出记录</button>
+ </div>
+ <div id="panel" role="tabpanel"></div>
+</section>
+<aside id="scope">ω-Y 采用无提取的 weak magma 规则。反向转换返回原式的标准代表。</aside>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">使用说明</h2><button class="quiet" id="guideClose" aria-label="关闭说明"><svg class="ico"><use href="#cross"/></svg></button></div>
+<div id="guideBody"><h3>对应的范围</h3><p>可转换全部 1-Y 标准式。对应的 ω-Y 标准式严格小于 <code>1,4</code>。例如 1-Y 的 <code>1,4</code> 对应 ω-Y 的 <code>1,3,10</code>。右端点 ω-Y 的 <code>1,4</code> 本身没有对应的 1-Y 式。</p><h3>非标准输入</h3><p>允许输入非标准式。按来源系统读入，输出目标标准式。ω-Y 一侧先检查完整山脉是否处处低于 ω²。以 <code>1,1,4</code> 为例，裸字典序虽小于 <code>1,4</code>，山脉已经越界。空式写 <code>∅</code>。输入多行可以批量转换。</p><h3>如何定位</h3><p>低行 ω-Y 和带提升的 1-Y 可以用同一数列展开。读出 1-Y 时，直接计算该数列的 1-Y 标准式。反向从对角前缀出发，在下一项的有限选择中，找出回读后仍不超过目标的最大一项。每次至少确定一个位置。</p><h3>为什么数字会变</h3><p>同一数列在一边可以标准，在另一边可以不标准。保存的是展开秩。互译后再转回，总是取来源系统的标准代表。两边标准式各自的一次展开无需逐项相同。</p><h3>如何复核</h3><p>“复核”页展示祖先表对应、完整的 1-Y 回读结果和 ω-Y 原生路径。Lean 已证明全部 1-Y 标准式与 ω-Y 的这个初段保序同构，并验证了可执行互译、输入范围和往返结果。网页使用 JavaScript 和额外的运算优化，与 Lean 的全称程序等价性尚未单独形式化。</p><h3>计算预算</h3><p>每批最多 200 行，默认中间式不超过 2,000 列，每次标准化最多 20,000 次改写，每式最多 50,000 次比较。触及预算会明确提示。导出 JSON 保留两端标准式、路径和最先 120 段定位记录，批量时为每行 20 段。证明包中的 <code>review</code> 命令可以独立检查两端标准式、输入标准性和越界结论。所有计算均在本地进行。</p></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="text/plain" id="workerSource">/* ω-Y, weak magma. Sparse ordinal rows, no extraction.
+ * Written from the mountain/weak-magma rules; external programs are test oracles,
+ * not bundled dependencies. See README.md for pinned sources and conventions.
+ */
+'use strict';
+const YOmega = (() => {
+    const LIMITS = Object.freeze({columns: 1500, nodes: 100000, operations: 3000000, digits: 1000});
+    class Budget {
+        constructor() { this.operations = 0; this.nodes = 0; }
+        work(n = 1) {
+            this.operations += n;
+            if (this.operations > LIMITS.operations) throw new Error('计算量超过当前上限，请缩短序列或减少复制次数。');
+        }
+        node() {
+            this.work();
+            if (++this.nodes > LIMITS.nodes) throw new Error('山脉节点超过当前上限，请缩短序列或减少复制次数。');
+        }
+    }
+    // Cantor coefficients in ascending exponent order; [] denotes zero.
+    function normalize(a) { const b = a.slice(); while (b.length && !b[b.length - 1]) b.pop(); return b; }
+    function compare(a, b) {
+        for (let d = Math.max(a.length, b.length) - 1; d >= 0; --d) {
+            if ((a[d] || 0) !== (b[d] || 0)) return (a[d] || 0) < (b[d] || 0) ? -1 : 1;
+        }
+        return 0;
+    }
+    function differenceDegree(a, b) {
+        for (let d = Math.max(a.length, b.length) - 1; d >= 0; --d) {
+            if ((a[d] || 0) !== (b[d] || 0)) return d;
+        }
+        return -1;
+    }
+    function bump(a, d) {
+        const b = Array.from({length: Math.max(a.length, d + 1)}, (_, i) => i < d ? 0 : a[i] || 0);
+        ++b[d];
+        return b;
+    }
+    function add(a, b) {
+        const d = normalize(b).length - 1;
+        if (d < 0) return normalize(a);
+        const out = a.slice();
+        while (out.length <= d) out.push(0);
+        out[d] += b[d];
+        for (let i = 0; i < d; ++i) out[i] = b[i] || 0;
+        return normalize(out);
+    }
+    function gap(a, b) {
+        if (compare(a, b) > 0) throw new Error('序数行差的方向不正确。');
+        const d = differenceDegree(a, b);
+        if (d < 0) return [];
+        const out = b.slice(0, d + 1);
+        out[d] -= a[d] || 0;
+        return normalize(out);
+    }
+    const superscript = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
+    function format(a) {
+        const terms = [];
+        for (let d = a.length - 1; d >= 0; --d) {
+            const coefficient = a[d] || 0;
+            if (!coefficient) continue;
+            if (!d) terms.push(String(coefficient));
+            else terms.push('ω' + (d > 1 ? superscript(d) : '') + (coefficient > 1 ? '·' + coefficient : ''));
+        }
+        return terms.join('+') || '0';
+    }
+    const ordinal = Object.freeze({compare, format, key: a => normalize(a).join(','), degree: a => normalize(a).length - 1, add, gap});
+    function parseSequence(text) {
+        text = text.trim();
+        if (!text || text === '∅') return [];
+        const tokens = text.split(/[,，\s]+/);
+        if (tokens.length > LIMITS.columns) throw new Error(`序列最多支持 ${LIMITS.columns} 项。`);
+        const values = tokens.map(token => {
+            if (!/^\d+$/.test(token) || token.length > LIMITS.digits) throw new Error('请输入正整数；单项最多 1000 位。');
+            const value = BigInt(token);
+            if (value < 1n) throw new Error('每一项必须是正整数。');
+            return value;
+        });
+        if (values[0] !== 1n) throw new Error('合法的 ω-Y 序列必须以 1 开头。');
+        return values;
+    }
+    function validate(seq) {
+        if (seq.length > LIMITS.columns) throw new Error(`序列最多支持 ${LIMITS.columns} 项。`);
+        const values = seq.map(value => {
+            if (typeof value === 'number' && !Number.isSafeInteger(value)) throw new Error('数值已超出安全整数范围，请使用十进制文本或 BigInt。');
+            const v = BigInt(value);
+            if (v < 1n || v.toString().length > LIMITS.digits) throw new Error('每一项必须是至多 1000 位的正整数。');
+            return v;
+        });
+        if (values.length && values[0] !== 1n) throw new Error('合法的 ω-Y 序列必须以 1 开头。');
+        return values;
+    }
+    function makeNode(column, row, value, budget, kind = '') {
+        budget.node();
+        return {column, row, value, left: null, below: null, above: null, children: [], kind};
+    }
+    function connectLeft(node, parent) { node.left = parent; parent.children.push(node); }
+    function connectRight(upper, lower) { upper.below = lower; lower.above = upper; }
+    // Internally bottom=1 and a phantom row=0 gives the bottom row its ordinary
+    // nearest-smaller search. The public diagram subtracts this initial 1 on
+    // the left: finite rows shift down by 1; limit ordinal rows do not change.
+    function publicRow(a) { return a.length <= 1 ? normalize([(a[0] || 0) - 1]) : a.slice(); }
+    function makeMountain(values, budget) {
+        const columns = [];
+        for (let c = 0; c < values.length; ++c) {
+            const phantom = makeNode(c, [], null, budget);
+            const bottom = makeNode(c, [1], values[c], budget);
+            connectRight(bottom, phantom);
+            if (c) connectLeft(bottom, columns[c - 1].at(-1));
+            const column = [bottom, phantom];
+            columns.push(column);
+            while (column[0].value > 1n) {
+                const child = column[0];
+                let candidate = child;
+                do {
+                    budget.work();
+                    const ceiling = candidate.row;
+                    candidate = candidate.left;
+                    if (!candidate) throw new Error('没有找到合法的待定父项；无法继续构造山脉。');
+                    while (candidate.above && compare(candidate.above.row, ceiling) <= 0) {
+                        budget.work(); candidate = candidate.above;
+                    }
+                } while (candidate.value === null || candidate.value >= child.value);
+                const row = bump(child.row, differenceDegree(candidate.row, child.row) + 1);
+                const next = makeNode(c, row, child.value - candidate.value, budget);
+                connectLeft(next, candidate);
+                connectRight(next, child);
+                column.unshift(next);
+            }
+        }
+        return columns;
+    }
+    function findBelow(column, ceiling, budget) {
+        for (const node of column) { budget.work(); if (compare(node.row, ceiling) < 0) return node; }
+        throw new Error('复制边没有低于目标行的左端点。');
+    }
+    function nearestReference(references, row, budget) {
+        let chosen = null;
+        for (const node of references) { budget.work(); if (compare(node.row, row) >= 0) chosen = node; }
+        if (!chosen) throw new Error('作用区域没有对应的参考高度。');
+        return chosen;
+    }
+    function collectWeak(root, budget) {
+        const seen = new Set(), queue = [root], found = [];
+        for (let i = 0; i < queue.length; ++i) {
+            const node = queue[i];
+            for (const upper of node.children) {
+                budget.work();
+                const next = upper.below;
+                if (!next || seen.has(next) || compare(next.row, node.row)) continue;
+                seen.add(next); found.push(next); queue.push(next);
+            }
+        }
+        return found;
+    }
+    function appendEdge(columns, source, shift, rootColumn, row, budget, kind) {
+        const node = makeNode(source.column + shift, row.slice(), null, budget, kind);
+        if (source.row.length) {
+            const fixed = source.left.column < rootColumn;
+            const parent = fixed ? source.left : findBelow(columns[source.left.column + shift], row, budget);
+            connectLeft(node, parent);
+            if (fixed) node.kind = 'fixed';
+        }
+        columns[node.column].push(node);
+        return node;
+    }
+    function fillReference(columns, source, parent, budget) {
+        if (!parent.above) throw new Error('极限行填充缺少右腿上端点。');
+        const column = parent.column + source.column - source.left.column;
+        const largest = differenceDegree(parent.row, parent.above.row);
+        // Crossing ω^d inserts the intervening d,d-1,...,0 successor scales.
+        // Each edge has the same left endpoint; its right endpoint is linked
+        // only after the whole new column is sorted by ordinal row.
+        for (let d = largest; d >= 0; --d) {
+            const node = makeNode(column, bump(parent.row, d), null, budget, 'reference');
+            connectLeft(node, parent);
+            columns[column].push(node);
+        }
+    }
+    function finishColumn(column, budget) {
+        column.sort((a, b) => compare(b.row, a.row));
+        if (!column.length || column.at(-1).row.length) throw new Error('复制列缺少底部连接。');
+        for (let i = 0; i + 1 < column.length; ++i) {
+            budget.work();
+            if (!compare(column[i].row, column[i + 1].row)) throw new Error('复制在同一列同一行产生了重叠节点。');
+            connectRight(column[i], column[i + 1]);
+        }
+        column[0].value = 1n;
+        for (let i = 1; i + 1 < column.length; ++i) {
+            const upper = column[i - 1];
+            if (upper.left?.value === null || !upper.left) throw new Error('重建数值时父项尚未确定。');
+            const value = upper.value + upper.left.value;
+            if (value.toString().length > LIMITS.digits) throw new Error('展开结果的单项超过 1000 位，请减少复制次数。');
+            column[i].value = value;
+        }
+    }
+    function diagram(columns) {
+        const rows = new Map();
+        const point = node => ({column: node.column, row: publicRow(node.row)});
+        const result = columns.map(column => column.slice(0, -1).reverse().map(node => {
+            const row = publicRow(node.row); rows.set(ordinal.key(row), row);
+            const isBottom = node.below?.value === null;
+            return {value: node.value, row, left: isBottom ? null : point(node.left),
+                right: isBottom ? null : point(node.below), kind: node.kind};
+        }));
+        return {columns: result, rows: [...rows.values()].sort(compare)};
+    }
+    function valuesOf(columns) { return columns.map(column => column.at(-2).value); }
+    function build(sequence) { return diagram(makeMountain(validate(sequence), new Budget())); }
+    function expand(sequence, copies) {
+        const original = validate(sequence);
+        if (!Number.isSafeInteger(copies) || copies < 0) throw new Error('复制次数 N 必须是非负整数。');
+        const budget = new Budget(), initial = makeMountain(original, budget), before = diagram(initial);
+        const x = original.length - 1;
+        if (x < 0 || original[x] === 1n) {
+            const result = original.slice(0, -1);
+            return {original, result, before, after: diagram(initial.slice(0, -1)), root: null, badPartLength: 0, copies, regions: []};
+        }
+        const rootNode = initial[x][0].left, root = {column: rootNode.column, row: publicRow(rootNode.row)};
+        const width = x - root.column, length = x + copies * width;
+        if (!Number.isSafeInteger(length) || length + 1 > LIMITS.columns) throw new Error(`展开结果超过 ${LIMITS.columns - 1} 项，请减少复制次数。`);
+        const boundaries = [initial[x][0].row];
+        for (let node = rootNode; node.value !== null; node = node.below) boundaries.push(node.row);
+        const regions = boundaries.slice(1).map((low, i) => ({low: publicRow(low), high: publicRow(boundaries[i]), column: root.column}));
+        if (!copies) return {original, result: original.slice(0, -1), before, after: diagram(initial.slice(0, -1)), root, badPartLength: width, copies, regions};
+        const reduced = original.slice(); --reduced[x];
+        const mountain = makeMountain(reduced, budget);
+        const restoredRoot = mountain[root.column].find(node => !compare(node.row, rootNode.row));
+        if (!restoredRoot) throw new Error('末列减一后根元素的位置发生了不允许的变化。');
+        const markers = Array.from({length: width + 1}, () => []);
+        for (let node = restoredRoot; node; node = node.below) {
+            for (const entry of collectWeak(node, budget)) markers[entry.column - root.column].push(entry);
+        }
+        const markerSets = markers.map(entries => new Set(entries));
+        for (let block = 1; block <= copies; ++block) {
+            const references = boundaries.map(row => findBelow(mountain.at(-1), row, budget));
+            for (let offset = 1; offset <= width; ++offset) {
+                const columnIndex = root.column + block * width + offset;
+                mountain[columnIndex] = [];
+                for (const marker of markers[offset]) {
+                    budget.work();
+                    appendEdge(mountain, marker, block * width, root.column, marker.row, budget, 'translation');
+                    let target = nearestReference(references, marker.row, budget).row;
+                    const gapTop = target;
+                    let cursor = marker;
+                    while (!(cursor.value !== null && cursor.value <= 1n) && !markerSets[offset].has(cursor.above)) {
+                        budget.work();
+                        if (!cursor.above) throw new Error('轮廓复制源缺少上方节点。');
+                        target = bump(target, differenceDegree(cursor.row, cursor.above.row));
+                        cursor = cursor.above;
+                        appendEdge(mountain, cursor, block * width, root.column, target, budget, 'contour');
+                    }
+                    if (!marker.above?.left) throw new Error('填充边缺少对应的 weak magma 复制源。');
+                    const parentColumn = mountain[marker.above.left.column + block * width];
+                    const fillParents = parentColumn.filter(node => {
+                        budget.work();
+                        return compare(node.row, marker.row) >= 0 && compare(node.row, gapTop) < 0;
+                    });
+                    for (const parent of fillParents) fillReference(mountain, marker.above, parent, budget);
+                }
+                finishColumn(mountain[columnIndex], budget);
+            }
+        }
+        // The display convention matches the previous 1-Y tool: remove the
+        // original last column and append N bad blocks. A temporary final
+        // boundary column is needed to construct the copied edges, then cut.
+        const selected = mountain.slice(0, -1), result = valuesOf(selected);
+        return {original, result, before, after: diagram(selected), root, badPartLength: width, copies, regions};
+    }
+    function seqCompare(a, b) {
+        for (let i = 0; i < Math.min(a.length, b.length); ++i) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+        return Math.sign(a.length - b.length);
+    }
+    function checkStandard(sequence) {
+        const seq = validate(sequence), steps = [];
+        const deadline = Date.now() + 1800;
+        if (!seq.length || seq.length === 1) return {status: 'standard', steps: ['由标准种子 (1,2) 删除末项，再按需删除 1，即可得到该序列。']};
+        if (seq.length === 2 && seq[1] >= 2n) return {status: 'standard', steps: ['输入本身就是标准种子。']};
+        // Bounded witness search only. No failure is labelled nonstandard:
+        // that would require additional reachability/comparison theorems.
+        try {
+            const start = seq[1] + 1n < 4n ? 4n : seq[1] + 1n;
+            if (start > 24n || seq.length > 80) return {status: 'unknown', steps, reason: '超出当前生成路径搜索范围。'};
+            let current = [1n, start];
+            steps.push(`从标准种子 (${current.join(',')}) 出发。`);
+            for (let step = 0; step < 60; ++step) {
+                if (Date.now() > deadline) return {status: 'unknown', steps, reason: '达到当前生成路径搜索时间上限。'};
+                if (!seqCompare(current, seq)) return {status: 'standard', steps};
+                let next = null, used = 0;
+                for (let n = 0; n <= Math.min(seq.length + 1, 24); ++n) {
+                    if (Date.now() > deadline) return {status: 'unknown', steps, reason: '达到当前生成路径搜索时间上限。'};
+                    const out = expand(current, n).result;
+                    if (seqCompare(out, seq) >= 0 && seqCompare(out, current) < 0) { next = out; used = n; break; }
+                }
+                if (!next) break;
+                steps.push(`(${current.join(',')}) [N=${used}] → (${next.join(',')})`);
+                current = next;
+            }
+            return {status: 'unknown', steps, reason: '尚未找到完整生成路径；这不表示它不是标准式。'};
+        } catch (error) { return {status: 'unknown', steps, reason: error.message}; }
+    }
+    return {parseSequence, build, expand, checkStandard, ordinal, LIMITS};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = YOmega;
+
+/* 1-Y: finite rows carry their own immutable parent relation.
+ * A pair of mountain legs is represented by parents[row][column].
+ * Values are BigInt; column and finite row indices are ordinary integers.
+ */
+'use strict';
+const Y1 = (() => {
+    const LIMITS = {columns: 3000, cells: 250000, layers: 256, rows: 3000, operations: 8000000};
+    class Budget {
+        constructor() { this.operations = 0; this.cells = 0; }
+        work(n = 1) {
+            this.operations += n;
+            if (this.operations > LIMITS.operations) throw new Error('计算量超过当前上限，请缩短序列或减少复制次数。');
+        }
+        row(n) {
+            this.cells += n;
+            if (this.cells > LIMITS.cells) throw new Error('山脉图过大，请缩短序列或减少复制次数。');
+        }
+    }
+    function parseSequence(text) {
+        if (!text.trim() || text.trim() === '∅') return [];
+        const tokens = text.trim().split(/[,，\s]+/);
+        if (tokens.length > LIMITS.columns) throw new Error(`序列最多支持 ${LIMITS.columns} 项。`);
+        return tokens.map(t => {
+            if (!/^\d+$/.test(t) || BigInt(t) < 1n) throw new Error('每一项必须是正整数，请用逗号或空格分隔。');
+            if (t.length > 1000) throw new Error('单项数字过长（最多 1000 位）。');
+            return BigInt(t);
+        });
+    }
+    function normalParents(seq) {
+        const parents = [], stack = [];
+        for (let c = 0; c < seq.length; c++) {
+            while (stack.length && seq[stack[stack.length - 1]] >= seq[c]) stack.pop();
+            parents.push(stack.length ? stack[stack.length - 1] : -1);
+            stack.push(c);
+        }
+        return parents;
+    }
+    function restrictedParents(row, previous, budget) {
+        return row.map((value, c) => {
+            if (value === null) return -1;
+            for (let p = previous[c]; p !== -1; p = previous[p]) {
+                budget.work();
+                if (row[p] !== null && row[p] < value) return p;
+            }
+            return -1;
+        });
+    }
+    function finishLayer(layer) {
+        const n = layer.rows[0].length;
+        layer.heights = Array(n).fill(0);
+        for (let r = 0; r < layer.rows.length; r++) {
+            for (let c = 0; c < n; c++) if (layer.rows[r][c] !== null) layer.heights[c] = r;
+        }
+        return layer;
+    }
+    function pseudoParents(layer, budget) {
+        // Walk down a left leg, then up its matching right leg until a
+        // principal (top-of-column) node is reached. Do not use base parents.
+        return layer.heights.map((h, c) => {
+            if (h === 0) return -1;
+            let p = layer.parents[h - 1][c];
+            while (p !== -1) {
+                budget.work();
+                if (layer.heights[p] === h - 1 || layer.heights[p] === h) return p;
+                p = layer.parents[h - 1][p];
+            }
+            return -1;
+        });
+    }
+    function buildLayer(seq, baseParents, budget) {
+        const layer = {rows: [seq.slice()], parents: [baseParents.slice()], kinds: []};
+        budget.row(seq.length);
+        for (let r = 0; ; r++) {
+            budget.work(seq.length);
+            const row = layer.rows[r], parents = layer.parents[r];
+            const next = row.map((v, c) => parents[c] === -1 ? null : v - row[parents[c]]);
+            if (next.every(v => v === null)) break;
+            if (r + 1 >= LIMITS.rows) throw new Error('有限阶差行数超过上限，请缩小输入。');
+            budget.row(seq.length);
+            layer.rows.push(next);
+            layer.parents.push(restrictedParents(next, parents, budget));
+        }
+        finishLayer(layer);
+        layer.pseudoParents = pseudoParents(layer, budget);
+        return layer;
+    }
+    function build(seq, budget = new Budget()) {
+        if (!seq.length) return {layers: [], root: null};
+        const layers = [], x = seq.length - 1;
+        let values = seq.slice(), parents = normalParents(seq), root = null;
+        const successor = parents[x] === -1;
+        for (let l = 0; l < LIMITS.layers; l++) {
+            const layer = buildLayer(values, parents, budget);
+            layers.push(layer);
+            for (let r = 0; !root && !successor && r < layer.rows.length; r++) {
+                const p = layer.parents[r][x];
+                if (p !== -1 && layer.rows[r][x] - layer.rows[r][p] === 1n) {
+                    root = {column: p, row: r, layer: l};
+                    break;
+                }
+            }
+            values = layer.heights.map((h, c) => layer.rows[h][c]);
+            if (values.every(v => v === 1n)) return {layers, root};
+            parents = restrictedParents(values, layer.pseudoParents, budget);
+            if (parents.every(p => p === -1)) {
+                if (root || successor) return {layers, root};
+                throw new Error('末项在提取后仍无可用祖先，无法按这些规则确定坏根。');
+            }
+        }
+        throw new Error('提取层数超过上限，请缩小输入。');
+    }
+    function completeLayers(layers, budget) {
+        while (layers.length && layers.length < LIMITS.layers) {
+            const last = layers[layers.length - 1];
+            if (!last.rows.length) return layers;
+            const tops = last.heights.map((h, c) => last.rows[h][c]);
+            if (tops.every(v => v === 1n)) return layers;
+            const parents = restrictedParents(tops, last.pseudoParents, budget);
+            if (parents.every(p => p === -1)) return layers;
+            layers.push(buildLayer(tops, parents, budget));
+        }
+        if (layers.length >= LIMITS.layers) throw new Error('提取层数超过上限，请缩小输入。');
+        return layers;
+    }
+    function classify(layer, y, budget) {
+        // Follow actual legs. A pseudo-parent shortcut through a lower row
+        // is not a permitted contour path: no visit may go below the root top.
+        const vertex = layer.heights.map(() => false);
+        const floor = layer.heights[y];
+        const children = layer.parents.map(row => row.map(() => []));
+        layer.parents.forEach((row, r) => row.forEach((p, c) => {
+            if (p !== -1) children[r][p].push(c);
+        }));
+        const seen = new Set(), queue = [[floor, y]];
+        for (let i = 0; i < queue.length; i++) {
+            const [r, c] = queue[i], key = r * vertex.length + c;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            budget.work();
+            if (r === layer.heights[c]) vertex[c] = true;
+            if (r > floor) queue.push([r - 1, c]);
+            for (const child of children[r][c]) queue.push([r + 1, child]);
+        }
+        const contour = layer.parents.map(row => row.map(() => false));
+        const reference = layer.parents.map(row => row.map(() => false));
+        function horizontalReach(start, r, marks) {
+            const reachable = new Set([start]);
+            const pars = layer.parents[r];
+            for (let c = start + 1; c < pars.length; c++) {
+                budget.work();
+                if (reachable.has(pars[c])) { marks[r][c] = true; reachable.add(c); }
+            }
+        }
+        for (let c = y; c < vertex.length; c++) if (vertex[c]) horizontalReach(c, layer.heights[c], contour);
+        horizontalReach(y, layer.heights[y], reference);
+        layer.kinds = layer.parents.map((row, r) => row.map((p, c) => {
+            if (p === -1) return '';
+            if (reference[r][c]) return 'reference';
+            if (contour[r][c]) return 'contour';
+            return c > y && p < y ? 'fixed' : 'translation';
+        }));
+        return {vertex, contour, reference};
+    }
+    function graphFrom(layer, length) {
+        const columns = Array.from({length}, () => ({parents: [], kinds: [], top: null}));
+        for (let c = 0; c < Math.min(length, layer.heights.length); c++) {
+            const h = layer.heights[c];
+            columns[c] = {
+                parents: Array.from({length: h}, (_, r) => layer.parents[r][c]),
+                kinds: Array.from({length: h}, (_, r) => layer.kinds[r]?.[c] || ''),
+                top: layer.rows[h][c]
+            };
+        }
+        return columns;
+    }
+    function reconstruct(columns, budget) {
+        if (!columns.length) return {rows: [], parents: [], heights: [], pseudoParents: [], kinds: []};
+        const maxHeight = Math.max(...columns.map(c => c.parents.length));
+        if (maxHeight >= LIMITS.rows) throw new Error('展开后的有限阶差行数超过上限，请减少复制次数。');
+        const rows = [], parents = [], kinds = [];
+        for (let r = 0; r <= maxHeight; r++) {
+            budget.row(columns.length);
+            rows.push(Array(columns.length).fill(null));
+            parents.push(Array(columns.length).fill(-1));
+            kinds.push(Array(columns.length).fill(''));
+        }
+        for (let c = 0; c < columns.length; c++) {
+            const col = columns[c], h = col.parents.length;
+            if (col.top === null) throw new Error(`第 ${c + 1} 列缺少提取值。`);
+            rows[h][c] = col.top;
+            for (let r = 0; r < h; r++) {
+                const p = col.parents[r];
+                if (!Number.isInteger(p) || p < 0 || p >= c) throw new Error(`第 ${c + 1} 列第 ${r} 行的父项未被填充。`);
+                parents[r][c] = p;
+                kinds[r][c] = col.kinds[r];
+            }
+        }
+        for (let r = maxHeight - 1; r >= 0; r--) {
+            for (let c = 0; c < columns.length; c++) {
+                budget.work();
+                if (r >= columns[c].parents.length) continue;
+                const p = parents[r][c];
+                if (rows[r][p] === null) throw new Error(`第 ${c + 1} 列第 ${r} 行的父项指向空项。`);
+                rows[r][c] = rows[r + 1][c] + rows[r][p];
+            }
+        }
+        const layer = {rows, parents, kinds, heights: columns.map(c => c.parents.length)};
+        layer.pseudoParents = pseudoParents(layer, budget);
+        return layer;
+    }
+    function terminalExpand(layer, root, x, n, budget) {
+        const y = root.column, L = x - y, length = x + n * L;
+        const columns = graphFrom(layer, Math.max(length, x + 1));
+        // Keep the deleted last column's parents below the root row. At and
+        // above that row its value/shape is the copied root column instead.
+        const seam = columns[x], rootCol = columns[y];
+        seam.parents = seam.parents.slice(0, root.row);
+        seam.kinds = seam.kinds.slice(0, root.row);
+        for (let r = root.row; r < rootCol.parents.length; r++) {
+            seam.parents[r] = rootCol.parents[r] < y ? rootCol.parents[r] : rootCol.parents[r] + L;
+            seam.kinds[r] = rootCol.kinds[r];
+        }
+        seam.top = rootCol.top;
+        for (let c = x + 1; c < length; c++) {
+            const block = Math.floor((c - y - 1) / L), source = c - block * L;
+            const src = columns[source];
+            columns[c] = {
+                parents: src.parents.map(p => p < y ? p : p + block * L),
+                kinds: src.parents.map((p, r) => p < y ? 'fixed' : src.kinds[r]), top: src.top
+            };
+        }
+        return reconstruct(columns.slice(0, length), budget);
+    }
+    function lowerExpand(layer, upper, y, x, n, budget) {
+        const L = x - y, length = x + n * L;
+        const {contour, reference} = classify(layer, y, budget);
+        const columns = graphFrom(layer, Math.max(length, x + 1));
+        for (let block = 1; x + (block - 1) * L < length; block++) {
+            const seam = x + (block - 1) * L;
+            // The seam keeps its old parent relation even though its value
+            // is replaced. Read its actual height anew for every copy.
+            const rise = columns[seam].parents.length - layer.heights[y];
+            if (rise < 0) throw new Error('轮廓提升高度为负，输入不满足当前展开规则。');
+            for (let c = y + 1; c <= x; c++) {
+                const dest = c + block * L;
+                if (dest >= length) break;
+                const target = {parents: [], kinds: [], top: null};
+                for (let r = 0; r < layer.heights[c]; r++) {
+                    budget.work();
+                    const p = layer.parents[r][c];
+                    const moving = contour[r][c];
+                    const rr = moving ? r + rise : r;
+                    target.parents[rr] = !moving && p < y ? p : p + block * L;
+                    target.kinds[rr] = !moving && p < y ? 'fixed' : layer.kinds[r][c];
+                    if (reference[r][c]) {
+                        for (let offset = 0; offset < rise; offset++) {
+                            budget.work();
+                            target.parents[r + offset] = p + block * L;
+                            target.kinds[r + offset] = 'reference';
+                        }
+                    }
+                }
+                columns[dest] = target;
+            }
+        }
+        columns.length = length;
+        for (let c = 0; c < length; c++) columns[c].top = upper.rows[0][c];
+        return reconstruct(columns, budget);
+    }
+    function expand(seq, n) {
+        seq = seq.map(v => BigInt(v));
+        if (seq.some(v => v <= 0n)) throw new Error('每一项必须是正整数。');
+        if (!Number.isSafeInteger(n) || n < 0) throw new Error('复制次数必须是非负整数。');
+        const budget = new Budget(), before = build(seq, budget), root = before.root;
+        const x = seq.length - 1;
+        if (!root) {
+            const result = seq.slice(0, -1);
+            return {result, before, after: build(result, budget), root: null, originalLastIndex: x, badPartLength: 0};
+        }
+        const y = root.column, L = x - y, length = x + n * L;
+        if (length > LIMITS.columns) throw new Error(`展开结果超过 ${LIMITS.columns} 项，请减少复制次数。`);
+        const layers = Array(root.layer + 1);
+        for (let l = 0; l < before.layers.length; l++) classify(before.layers[l], y, budget);
+        layers[root.layer] = terminalExpand(before.layers[root.layer], root, x, n, budget);
+        for (let l = root.layer - 1; l >= 0; l--) layers[l] = lowerExpand(before.layers[l], layers[l + 1], y, x, n, budget);
+        completeLayers(layers, budget);
+        return {result: layers[0].rows[0], before, after: {layers}, root, originalLastIndex: x, badPartLength: L};
+    }
+    function checkStandard(seq) {
+        const steps = [];
+        if (!seq.length || seq.length === 1 && seq[0] === 1n) return {status: 'standard', steps: ['空序列与单项 1 是标准式。']};
+        if (seq[0] !== 1n) return {status: 'nonstandard', steps: ['标准式必须以 1 开头。']};
+        let current = [1n, seq[1] + 1n], index = 2;
+        try {
+            for (let step = 0; step < 500; step++) {
+                const output = expand(current, Math.max(1, index)).result.slice(0, index);
+                steps.push(`[${current.join(',')}] → [${output.join(',')}]`);
+                if (output.length < index || output[index - 1] < seq[index - 1]) return {status: 'nonstandard', steps};
+                if (output[index - 1] === seq[index - 1]) {
+                    if (index === seq.length) return {status: 'standard', steps};
+                    index++;
+                } else current = [...seq.slice(0, index - 1), seq[index - 1] + 1n];
+            }
+            return {status: 'unknown', steps, reason: '达到标准式检查步数上限，尚不能判定。'};
+        } catch (e) { return {status: 'unknown', steps, reason: e.message}; }
+    }
+    return {parseSequence, normalParents, build, expand, checkStandard, LIMITS};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Y1;
+
+/* 1-Y normalization. All column indices and layers are zero-based here.
+ * Labels are (extraction layer, root column of the row), ordered lexicographically.
+ * 0 denotes no edge. No finite approximation to omega is used.
+ */
+'use strict';
+const OneYNormal = (() => {
+  const RADIX = 2 ** 32, BIG = 1n << 32n;
+  const plusOne = k => typeof k === 'number' ? k + 1 : k + 1n;
+  const minusOne = k => typeof k === 'number' ? k - 1 : k - 1n;
+  const min = (x, y) => x < y ? x : y;
+  function key(k, q) {
+    if (k < 2097152) return Number(k) * RADIX + q + 1;
+    return BigInt(k) * BIG + BigInt(q + 1);
+  }
+  const tier = h => typeof h === 'number' ? Math.floor(h / RADIX) : h / BIG;
+  const rootOfRow = h => (typeof h === 'number' ? h % RADIX : Number(h % BIG)) - 1;
+  const moved = (h, d) => typeof h === 'number' ? h + d : h + BigInt(d);
+  const shift = (h, a, d) => rootOfRow(h) < a ? h : moved(h, d);
+
+  function requireThat(ok, msg) {
+    if (!ok) throw new Error(msg);
+  }
+  function parse(src) {
+    if (Array.isArray(src)) {
+      return src.map(x => {
+        requireThat(typeof x !== 'number' || Number.isSafeInteger(x), '大整数请用字符串或 BigInt 输入。');
+        requireThat(/^\d+$/.test(String(x)), '每一项都须为正整数。');
+        return BigInt(x);
+      });
+    }
+    let s = String(src).trim();
+    if (s === '∅' || !s) return [];
+    if (s.startsWith('[') && s.endsWith(']') || s.startsWith('(') && s.endsWith(')')) s = s.slice(1,-1).trim();
+    if (!s) return [];
+    requireThat(/^\d+(?:(?:\s*[,，]\s*|\s+)\d+)*$/.test(s), '请用逗号或空格分隔正整数，空式可写 ∅。');
+    return s.split(/[,，\s]+/).map(BigInt);
+  }
+  function read(src) {
+    const s = parse(src);
+    requireThat(!s.length || s[0] === 1n, '非空 1-Y 式必须以 1 开头。');
+    requireThat(s.every(x => x > 0n), '每一项都须为正整数。');
+    return s;
+  }
+  const same = (c,d) => c.length === d.length && c.every((z,j) => z === d[j]);
+  const sameTable = (A,T) => A.length === T.length && A.every((c,i) => same(c,T[i]));
+  const top = c => c.reduce((x,y) => x > y ? x : y, 0);
+  const cmp = (c,d) => {
+    for (let j=c.length-1; j>=0; --j) if (c[j] !== d[j]) return c[j] < d[j] ? -1 : 1;
+    return 0;
+  };
+  function floor(A, j, h) {
+    if (!h) return 0;
+    const k = tier(h);
+    for (let q=Math.min(j, rootOfRow(h)); q>=0; --q)
+      if (q === j || A[j][q] >= key(k,q)) return key(k,q);
+    return k ? key(minusOne(k),j) : 0;
+  }
+  const prev = (A,j,h) => floor(A,j,minusOne(h));
+  function next(A, j, h) {
+    let k = tier(h);
+    for (let q=rootOfRow(h)+1; q<=j; ++q)
+      if (q === j || A[j][q] >= key(k,q)) return key(k,q);
+    k = plusOne(k);
+    for (let q=0; q<=j; ++q)
+      if (q === j || A[j][q] >= key(k,q)) return key(k,q);
+  }
+
+  // M_i(h) is the sum, up through label h, of column i's values one
+  // position above each of its row labels. A column c has value
+  // 1 + sum_j M_j(c[j]). Between consecutive changes in the forests,
+  // each partial sum within a layer is a polynomial of degree at most i.
+  // Forward differences let even very long constant runs be read exactly.
+  function binomialSum(coeffs, n, integral) {
+    let b=1n, sum=0n, r=0n;
+    for (let i=0; i<coeffs.length; ++i) {
+      if (integral || i) {
+        if (n === r) break;
+        b = b * (n-r) / ++r;
+      }
+      sum += b * coeffs[i];
+    }
+    return sum;
+  }
+  function differences(samples) {
+    const out=[];
+    while (samples.length) {
+      out.push(samples[0]);
+      if (samples.length === 1) break;
+      samples = samples.slice(1).map((x,i) => x - samples[i]);
+    }
+    while (out.length>1 && out.at(-1) === 0n) out.pop();
+    return out;
+  }
+  function firstIndex(arr, pred) {
+    let l=0, r=arr.length;
+    while (l<r) {
+      const m=(l+r)>>>1;
+      if (pred(arr[m])) r=m; else l=m+1;
+    }
+    return l;
+  }
+  const sumBeforeLayer = (s,n) => n === 0n ? s.base : s.base + binomialSum(s.rows.at(-1),n,true);
+  function massAt(profile,h) {
+    if (!h) return 0n;
+    const k=BigInt(tier(h)), q=rootOfRow(h);
+    if (k>=profile.tail) return profile.total + (k-profile.tail) + (q>=profile.i ? 1n : 0n);
+    const s=profile.parts[firstIndex(profile.parts,p => k<p.end)];
+    const t=k-s.start;
+    const j=firstIndex(s.order,p => p>q)-1;
+    return sumBeforeLayer(s,t) + (j<0 ? 0n : binomialSum(s.rows[j],t,false));
+  }
+  function takeMass(p,amount) {
+    if (amount>p.total) return [key(p.tail+amount-p.total-1n,p.i),amount];
+    const s=p.parts[firstIndex(p.parts,b => b.total>=amount)];
+    let l=0n, r=s.end-s.start;
+    while (r-l>1n) {
+      const m=(l+r)>>1n;
+      if (sumBeforeLayer(s,m)<amount) l=m; else r=m;
+    }
+    const b=sumBeforeLayer(s,l);
+    const j=firstIndex(s.rows,c => binomialSum(c,l,false)>=amount-b);
+    return [key(s.start+l,s.order[j]), b+binomialSum(s.rows[j],l,false)];
+  }
+  function addProfile(p,c,breaks) {
+    const i=c.length, terms=[];
+    let value=1n, last=-1n;
+    for (let j=0;j<i;++j) if (c[j]) {
+      const h=c[j], k=BigInt(tier(h));
+      if (k>last) last=k;
+      breaks.add(k);
+      breaks.add(k+1n);
+      value+=massAt(p[j],h);
+      terms.push([p[j],h]);
+    }
+    let total=0n;
+    const parts=[];
+    if (terms.length) {
+      const cuts=Array.from(breaks).filter(k => k<=last+1n).sort((a,b)=>a<b?-1:a>b?1:0);
+      for (let b=1;b<cuts.length;b++) {
+        const start=cuts[b-1], end=cuts[b], order=[];
+        for (let q=0;q<i;q++) if (c[q]>=key(start,q)) order.push(q);
+        order.push(i);
+        const samples=order.map(()=>[]);
+        const length=Number(min(end-start,BigInt(i+1)));
+        for (let u=0;u<length;u++) {
+          const k=start+BigInt(u);
+          let sum=0n;
+          for (let j=0;j<order.length;j++) {
+            const h=key(k,order[j]);
+            let delta=value;
+            for (const [a,t] of terms) delta-=massAt(a,min(t,h));
+            sum+=delta;
+            samples[j].push(sum);
+          }
+        }
+        const s={start,end,order,rows:samples.map(differences),base:total};
+        total=s.total=sumBeforeLayer(s,end-start);
+        parts.push(s);
+      }
+    }
+    p.push({i,parts,value,total,tail:last+1n});
+    return value;
+  }
+  function readColumn(p,v) {
+    const c=new Array(p.length).fill(0);
+    for (let j=c.length-1;j>=0;j--) if (v>p[j].value) {
+      const [h,b]=takeMass(p[j],v-p[j].value);
+      c[j]=h;
+      v-=b;
+    }
+    requireThat(v===1n, '列值无法精确分解。');
+    return c;
+  }
+  function encode(word) {
+    const p=[], cuts=new Set([0n]);
+    return word.map(v => {
+      const c=readColumn(p,v);
+      requireThat(addProfile(p,c,cuts)===v,'列值重建不一致。');
+      return c;
+    });
+  }
+  function decode(A,check=true) {
+    const p=[], cuts=new Set([0n]);
+    return A.map(c => {
+      const d=p.length;
+      const v=addProfile(p,c,cuts);
+      if (check) {
+        const rec=p.pop(), r=readColumn(p,v);
+        p.push(rec);
+        requireThat(c.length===d && same(c,r), '第 '+(d+1)+' 列的祖先关系未能通过回读核对。');
+      }
+      return v;
+    });
+  }
+
+  // D keeps only the first seam. Its inverse on numerical columns takes
+  // the rightmost permissible new parent, using the inherited row roots.
+  function lower(A,c) {
+    const h=top(c);
+    if (!h) return null;
+    const r=c.lastIndexOf(h);
+    return A[r].concat(prev(A,r,h),c.slice(r+1));
+  }
+  function up(A,c) {
+    let peak=0;
+    for (let j=c.length-1; j>=0; --j) {
+      const h=next(A,j,c[j]);
+      if (h>peak && A[j].every((v,i)=>c[i]===v)) {
+        return A[j].map((z,i)=>min(z,floor(A,i,h))).concat(h,c.slice(j+1));
+      }
+      if (c[j]>peak) peak=c[j];
+    }
+    throw new Error('未找到可用的后继列。');
+  }
+  function gate(m,c) {
+    const h=top(c), a=c.lastIndexOf(h);
+    requireThat(h && a>=0 && a<m, '控制式缺少坏根。');
+    return {m,c,h,a,w:m-a};
+  }
+  // AlgoCopy.copy and AlgoPredict.predict. The stored column at the
+  // first seam is already the decrement, so every later copy uses it
+  // directly. Only a virtual endpoint retains the raised column.
+  function copyColumn(A,a,d,old) {
+    const z=a+d, b=shift(old[a],a,d), out=old.slice(0,a);
+    for (let j=a;j<z;++j) out.push(min(A[z][j],floor(A,j,b)));
+    for (let j=a;j<old.length;++j) out.push(shift(old[j],a,d));
+    return out;
+  }
+  function at(A,g,i,virtual=false) {
+    const {m,c,a,w}=g;
+    if (i===m) return virtual ? c : lower(A,c);
+    const u=a+1+(i-a-1)%w;
+    return copyColumn(A,a,i-u,u===m && virtual ? c : A[u]);
+  }
+  function unfold(A,n,keep=false) {
+    const m=A.length-1;
+    if (m<0) return [];
+    const T=A.slice(0,m);
+    if (!top(A[m])) return T;
+    const g=gate(m,A[m]);
+    for (let i=m; i<m+n*g.w; ++i) T.push(at(T,g,i));
+    if (keep) T.push(at(T,g,T.length,true));
+    return T;
+  }
+  // The first failing prefix determines the previous standard generator.
+  // On a rewrite no column before f changes. The cached gate at f is
+  // therefore still valid, including when it starts inside the first block.
+  function locate(A,cache=[]) {
+    if (A.length<3) return null;
+    if (!cache.length) cache[2]=gate(1,up(A,A[1]));
+    for (let i=cache.length-1;i<A.length;i++) {
+      let g=cache[i];
+      const d=cmp(at(A,g,i),A[i]);
+      if (d<0) {
+        const {a,w}=g, v=a+Math.floor((i-a-1)/w)*w;
+        requireThat(a<v && v<i, '首次失配位置与复制周期不一致。');
+        return {...g,x:i,v,f:i-(v-a)};
+      }
+      if (d>0) g=gate(i,up(A,A[i]));
+      cache[i+1]=g;
+    }
+    return null;
+  }
+
+  // Project the last column through the copied block. A key inside the
+  // inserted reference rows rounds up to the original first contour row.
+  // An exit to an earlier block is cut at the first such parent.
+  function project(A,g) {
+    const {a,x,v,f}=g, d=v-a, c=A[x];
+    const u=new Array(f);
+    let stop=-1, kind='direct';
+    for (let j=f-1;j>=a;j--) {
+      const z=c[j+d],q=rootOfRow(z);
+      if (j===a && c.slice(a,v).some((e,i)=>e>floor(A,i+a,z))) {
+        stop=a;
+        if (a<=q && q<v) {
+          u[j]=key(tier(z),a);
+          kind='bridge';
+        } else {
+          u[j]=next(A,a,q===v ? moved(z,-d) : z);
+          kind='cap';
+        }
+        break;
+      }
+      if (q>=v) u[j]=moved(z,-d);
+      else if (q>=a) {
+        stop=j;
+        u[j]=key(tier(z),a);
+        kind='lift';
+        break;
+      } else u[j]=z;
+    }
+    if (stop>=0) {
+      const y=u[stop];
+      requireThat(u.slice(stop+1).every(e=>e<y),'投影后还有更高的未处理父项。');
+      for (let j=0;j<stop;j++) u[j]=min(A[stop][j],floor(A,j,y));
+    } else for (let j=0;j<a;j++) u[j]=c[j];
+
+    const k=top(u), r=u.lastIndexOf(k), F=A.slice(0,f).concat([u]);
+    // AlgoRestore.projected and seam_iff. Compare the actual projected
+    // interval, then decide retention by equality with its lower end.
+    requireThat(k && cmp(u,A[f])>0,'投影未使首个变化的列增加。');
+    const left=copyColumn(A,a,d,lower(A,u)), right=copyColumn(A,a,d,u);
+    requireThat(cmp(left,c)<0 && cmp(c,right)<=0,'末列不在投影区间内。');
+    const D=lower(A,c);
+    return {F,r,k,kind,stop,seam:!same(left,D),D};
+  }
+
+  function paste(A,t,F) {
+    const d=F.length-t;
+    return F.concat(A.slice(t).map(c=>{
+      const p=c.slice(0,Math.min(t,F.length));
+      if (d>0) p.push(...new Array(d).fill(0));
+      if (d<0) for (let i=F.length;i<t;++i) requireThat(!c[i],'待删区间仍有后段引用。');
+      return p.concat(c.slice(t).map(z=>shift(z,t,d)));
+    }));
+  }
+  function child(A,i,a) {
+    for (let j=a+1;j<i;j++) if (A[i][j]) return j;
+    requireThat(i>a && A[i][a], '底行祖先链未到达根列。');
+    return i;
+  }
+  function end(A,a,h) {
+    const i=A.findLastIndex(c=>c[a]>h);
+    if (i<0) return -1;
+    const b=child(A,i,a);
+    return A.findLastIndex((c,j)=>j===b || j>b && c[b]!==0);
+  }
+  // AlgoInsert.splitRow and AlgoTrim.trim. The last column is an
+  // ordinary copy truncated at its corrected peak. To the right of
+  // that parent the upper bound is strict.
+  function split(A,a,h,l) {
+    const c=A[l], m=top(c), y=c.lastIndexOf(m), r=rootOfRow(m);
+    const T=A.slice(0,a+1).concat([A[a].concat(h)]);
+    for (let i=a+1;i<l;++i) T.push(copyColumn(T,a,1,A[i]));
+    const raw=copyColumn(T,a,1,c);
+    const label=r===a && m<=h ? m : shift(m,a,1);
+    const z=y===a && m<=h && end(A,r,m)<=l ? a : y<a ? y : y+1;
+    T.push(raw.map((b,i)=>min(b,i<=z ? floor(T,i,label) : prev(T,i,label))));
+    return paste(A,l+1,T);
+  }
+  function change(A,g,protect=false) {
+    const {a,x,v,f,h}=g;
+    if (h===next(A,a,0)) return {Q:paste(A,v,A.slice(0,a)),kind:'sibling'};
+    const {F,r,k,kind,seam,stop,D}=project(A,g);
+    const b=child(A,x,a), more=x+1<A.length && A[x+1][b]!==0;
+    const q=rootOfRow(k), u=rootOfRow(h);
+    const low=r===a && k<h, cut=low && A[x][v]<k;
+    const cap=low && seam && !cut && D[v]<k;
+    const e0=low ? end(A,q,k) : -1, e2=end(A,a,h);
+    const e1=u<a ? end(A,u,h) : e2;
+    const active=more || (seam && !(cap && e0>x)), t=active ? b : x+1;
+    let root=a, mask=h, l=e2;
+    if (u<a && e1>=t && A.slice(t).some(c=>c[a]>=h)) {
+      root=u; l=e1;
+    }
+    if ((cut || cap && active && !more && e2<=x) && e0>=t) {
+      root=q; mask=k; l=e0;
+    }
+    const guard=l>=t;
+    // When an earlier row root is split, keep a final child of a if
+    // otherwise the projection could expose an internal lifting endpoint.
+    const spacer=protect && guard && root<q && q<=a && end(A,q,k)>=x;
+    if (spacer) {
+      const H=prev(A,a,h);
+      F.push(A[a].map((y,i)=>min(y,floor(A,i,H))).concat(H,new Array(f-a).fill(0)));
+    }
+    const Q=guard ? paste(split(A,root,mask,l),root+1,F) : paste(A,t,F);
+    return {Q,kind,b,active,guard,seam,stop,root,mask,l,spacer,exposed:cap && e0>x};
+  }
+
+  // A later gate G can be processed before the first global mismatch
+  // if G is reachable from the prefix with its f-th value raised by 1.
+  // Test that condition by the same prefix scan, starting at f. This
+  // avoids building long runs of identical left prefixes on some inputs.
+  function fromRaisedPrefix(A,f,g) {
+    if (f===g.m) return true;
+    let t=gate(f,up(A,A[f]));
+    for (let i=f+1;i<=g.m;i++) {
+      const d=cmp(at(A,t,i),i===g.m ? g.c : A[i]);
+      if (d<0) return false;
+      if (d>0 && i<g.m) t=gate(i,up(A,A[i]));
+    }
+    return true;
+  }
+  function laterGate(A,first) {
+    for (let m=A.length-2;m>first.m;m--) {
+      const g=gate(m,up(A,A[m]));
+      for (let x=m+1;x<A.length;x++) {
+        const d=cmp(at(A,g,x),A[x]);
+        if (d===0) continue;
+        if (d<0) {
+          const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w,f=x-v+a;
+          if (fromRaisedPrefix(A,f,g)) return {...g,x,v,f,relative:true};
+        }
+        break;
+      }
+    }
+    return first;
+  }
+  // First failing column, shortest return period. See shortest.md.
+  function shortestGate(A,first) {
+    const x=first.x;
+    let best=first;
+    search: for (let m=x-1;m>=1 && best.w>1;--m) {
+      const g=gate(m,up(A,A[m]));
+      if (g.w>=best.w) continue;
+      for (let j=m+1;j<x;j++) if (cmp(at(A,g,j),A[j])) continue search;
+      if (cmp(at(A,g,x),A[x])>=0) continue;
+      const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w;
+      best={...g,x,v,f:x-v+a};
+    }
+    requireThat(fromRaisedPrefix(A,best.f,best),'最短周期无法从相应前缀到达。');
+    return best;
+  }
+  // A full virtual copy is redundant. Its final bad root is the
+  // position of the previous last column. Match the entire table before
+  // contracting it. The cofinal identity (X^(1))[n] = X[n+1] applies.
+  function contract(A) {
+    const x=A.length-1, h=top(A[x]);
+    if (!h) return null;
+    const m=A[x].lastIndexOf(h), w=x-m, a=m-w;
+    if (a<0) return null;
+    const c=up(A,A[m]), g=gate(m,c);
+    if (g.a!==a || shift(g.h,a,w)!==h) return null;
+    for (let i=x;i>=m;--i) if (!same(A[i],at(A,g,i,i===x))) return null;
+    return {g:{...g,x,v:m,f:m},Q:A.slice(0,m).concat([c]),kind:'fold'};
+  }
+  // A compressed witness of membership in the standard family. Each
+  // round expands the current gate, takes a prefix, then performs D on
+  // its last column a specified number of times. A prefix is obtained by
+  // repeated expansion with zero copies. D lowers the last digit by one.
+  function standardPath(A,values) {
+    if (A.length<=1) return {seed:'1,2',deletions:2-A.length,rounds:[]};
+    const seed='1,'+(values[1]+1n), rounds=[], p=[], cuts=new Set([0n]);
+    let g=gate(1,up(A,A[1]));
+    function add(n,from,to) {
+      const copies=Math.ceil((n-g.m)/g.w);
+      rounds.push({column:g.m+1,root:g.a+1,copies,take:n,trim:g.m+copies*g.w-n,
+        from:String(from),to:String(to),lowerings:String(from-to)});
+    }
+    for (let i=0;i<A.length;i++) {
+      if (i>=2) {
+        const c=at(A,g,i),d=cmp(c,A[i]);
+        requireThat(d>=0,'输出在第 '+(i+1)+' 列超出标准式范围。');
+        if (d>0) {
+          const v=addProfile(p,c,cuts);
+          p.pop();
+          requireThat(v>values[i],'标准路径中的数值比较不一致。');
+          add(i+1,v,values[i]+1n);
+          g=gate(i,up(A,A[i]));
+        }
+      }
+      addProfile(p,A[i],cuts);
+    }
+    add(A.length,values.at(-1),values.at(-1));
+    return {seed,deletions:0,rounds};
+  }
+  const rowName = h => h ? {layer:String(tier(h)),rowRoot:rootOfRow(h)+1} : null;
+  function normalize(src,options={}) {
+    const input=read(src);
+    const cache=[], history=[], stats={relative:0,shortest:0,spacer:0,fold:0,sibling:0,direct:0,lift:0,cap:0,bridge:0,split:0,kept:0,exposed:0};
+    let steps=0, peak=input.length;
+    const maxColumns=options.maxColumns??Infinity, maxSteps=options.maxSteps??Infinity;
+    requireThat(input.length<=maxColumns, '输入超过本次计算的列数上限。');
+    // Bound the optional accelerator by a finite number of edits.
+    // From then on start the shortest-period procedure on the current word.
+    const fastLimit=options.shortcuts===false ? 0 : 2048+64*input.length;
+    let A=encode(input);
+    for (;;) {
+      let g=locate(A,cache);
+      if (!g) break;
+      requireThat(steps<maxSteps,'达到本次计算的改写次数上限，尚未得到标准式。');
+      const protect=steps>=fastLimit;
+      const short=protect ? null : contract(A);
+      if (protect) g=shortestGate(A,g);
+      else if (!short && options.relative!==false) g=laterGate(A,g);
+      const z=short||change(A,g,protect), Q=z.Q;
+      if (short) g=z.g;
+      requireThat(Q.length<=maxColumns,'中间式超过本次计算的列数上限，尚未得到标准式。');
+      requireThat(g.f<Q.length && cmp(Q[g.f],A[g.f])>0,'改写未使首个变化的列严格增加。');
+      if (options.verifySteps) decode(Q);
+      steps++;
+      peak=Math.max(peak,Q.length);
+      stats[z.kind]++;
+      if (g.relative) ++stats.relative;
+      if (protect) ++stats.shortest;
+      if (z.spacer) ++stats.spacer;
+      if (z.guard) ++stats.split;
+      if (z.active || z.guard) ++stats.kept;
+      if (z.exposed) ++stats.exposed;
+      if (history.length<(options.trace??0) || options.onStep) {
+        const log={step:steps,x:g.x+1,a:g.a+1,v:g.v+1,f:g.f+1,period:g.w,key:rowName(g.h),
+          kind:z.kind,relative:!!g.relative,shortest:protect,spacer:!!z.spacer,keep:!!(z.active||z.guard),exposed:!!z.exposed,
+          split:z.guard ? {at:z.root+1,through:z.l+1,key:rowName(z.mask)} : null,
+          before:A.length,after:Q.length};
+        if (options.includeWords!==false) log.result=decode(Q).join(',')||'∅';
+        if (history.length<(options.trace??0)) history.push(log);
+        if (options.onStep) options.onStep(log);
+      }
+      A=Q;
+      cache.length=g.f<2 ? 0 : Math.min(cache.length,g.f+1);
+      if (options.progress && (steps===1 || steps%100===0)) options.progress({steps,columns:A.length,peak});
+    }
+    // Check the numerical inverse on every column, then start the
+    // standardness test afresh, without reusing the rewrite cursor.
+    const result=decode(A);
+    requireThat(!locate(A),'结果未通过独立的标准性复查。');
+    const path=options.path===false ? null : standardPath(A,result);
+    return {input:input.join(',')||'∅',output:result.join(',')||'∅',standard:steps===0,
+      length:result.length,steps,peak,stats,history,path};
+  }
+  function expand(src,n,virtual=false) {
+    requireThat(Number.isSafeInteger(n)&&n>=0,'复制次数必须为非负安全整数。');
+    const word=read(src);
+    return decode(unfold(encode(word),n,virtual)).join(',')||'∅';
+  }
+  function isStandard(src) {
+    return !locate(encode(read(src)));
+  }
+  return {normalize,expand,isStandard,parse:read,
+    tables:{contract,laterGate,shortestGate,fromRaisedPrefix,encode,decode,unfold,locate,change,project,split,end,lower,up,gate,at,top,prev,next,key,rootOfRow,tier,sameTable,cmp}};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=OneYNormal;
+
+/* Weak magma ω-Y. Root coordinates and jump exponents, high scale first.
+ * No finite integer is used in place of ω. All numerical entries and
+ * jump exponents are BigInts. Column numbers are zero-based internally.
+ */
+'use strict';
+const OmegaYNormal = (() => {
+  const min=(a,b)=>a<b?a:b, max=(a,b)=>a>b?a:b;
+  const assert=(test,msg)=>{if(!test)throw new Error(msg)};
+  const show=w=>w.join(',')||'∅';
+  function parse(src) {
+    let a=src;
+    if(!Array.isArray(a)) {
+      let s=String(a).trim();
+      if(!s||s==='∅')return [];
+      if((s[0]==='['&&s.at(-1)===']')||(s[0]==='('&&s.at(-1)===')'))s=s.slice(1,-1).trim();
+      if(!s)return [];
+      assert(/^\d+(?:(?:\s*[,，]\s*|\s+)\d+)*$/.test(s),'请用逗号或空格分隔正整数。');
+      a=s.split(/[,，\s]+/);
+    }
+    const w=a.map(x=>{
+      assert(typeof x!=='number'||Number.isSafeInteger(x),'大整数请用十进制文本或 BigInt 输入。');
+      assert(/^\d+$/.test(String(x))&&BigInt(x)>0n,'输入的每一项都须为正整数。');
+      return BigInt(x);
+    });
+    assert(!w.length||w[0]===1n,'非空 ω-Y 式必须以 1 开头。');
+    return w;
+  }
+  const same=(c,d)=>c.length===d.length&&c.every((h,i)=>h===d[i]);
+  const sameTable=(A,B)=>A.length===B.length&&A.every((c,i)=>same(c,B[i]));
+  function cmp(c,d) {
+    assert(c.length===d.length,'比较的两列有不同的编号。');
+    for(let i=c.length-1;i>=0;--i)if(c[i]!==d[i])return c[i]<d[i]?-1:1;
+    return 0;
+  }
+  const top=c=>c.reduce(max,'');
+  function first(arr,pred) {
+    let l=0,r=arr.length;
+    while(l<r){const m=Math.floor((l+r)/2);if(pred(arr[m]))r=m;else l=m+1;}
+    return l;
+  }
+  function create(options={}) {
+    // A key is a chain of pairs (column,jump). Columns strictly increase,
+    // exponents strictly decrease. Proper extensions precede their prefix.
+    // The string order agrees with the infinite, eventually constant root vector.
+    const empty='',endMark='\uffff';
+    const meta=new Map([[empty,{q:-1,d:-1n,prefix:'',first:-1}]]);
+    const info=h=>meta.get(h);
+    const root=h=>info(h).q, deg=h=>info(h).d;
+    function address(prefix,q,d) {
+      d=BigInt(d);
+      assert(d>=0n && q>root(prefix) && (!prefix||d<deg(prefix)),'无效的根列或跳跃次数。');
+      const s=String(d);
+      assert(s.length<=999999 && q<4294967295,'地址长度超过当前实现的上限。');
+      const h=prefix.slice(0,-1)+String(q).padStart(10,'0')+String(s.length).padStart(6,'0')+s+endMark;
+      if(!meta.has(h))meta.set(h,{prefix,q,d,first:prefix?info(prefix).first:q});
+      return h;
+    }
+    function pairs(h) {
+      const a=[];
+      while(h){const {q,d,prefix}=info(h);a.push([q,d]);h=prefix;}
+      return a.reverse();
+    }
+    const name=h=>!h?'·':pairs(h).map(([q,d])=>(q+1)+':'+d).join('/');
+    const key=(q,d)=>address('',q,d);
+    function shift(h,a,delta) {
+      if(!h||!delta||root(h)<a)return h;
+      const x=info(h);
+      return address(shift(x.prefix,a,delta),x.q+delta,x.d);
+    }
+    // h is available at column j exactly when every consecutive pair of
+    // owners admits the corresponding prefix. Last owner j means a free port.
+    function has(A,j,h) {
+      while(h){
+        const p=root(h);
+        if(p>j||(p<j&&A[j][p]<h))return false;
+        j=p;h=info(h).prefix;
+      }
+      return true;
+    }
+    const memo=new WeakMap();
+    function cache(A,j) {
+      let c=memo.get(A[j]);
+      if(!c){c={floor:new Map(),prev:new Map(),next:new Map()};memo.set(A[j],c)}
+      return c;
+    }
+    // Only use an unbounded cut through min(...,finite address).
+    function floor(A,j,h,strict=false) {
+      if(!h)return empty;
+      if(info(h).first>j)return h;
+      const c=cache(A,j),m=strict?c.prev:c.floor;
+      if(m.has(h))return m.get(h);
+      if(!strict&&has(A,j,h))return h;
+      let ans=empty;
+      if(root(h)<j&&deg(h)>0n&&has(A,j,h)) {
+        ans=address(h,j,deg(h)-1n);
+      } else {
+        let t=h,u='';
+        while(t&&root(t)>=j){u=t;t=info(t).prefix;}
+        if(u&&has(A,j,t)){
+          const d=root(u)>j?deg(t)-1n:deg(u)-(u!==h||strict?1n:0n);
+          if(d>=0n)ans=address(t,j,d);
+        }
+        for(let i=j-1;i>=0;--i){
+          const b=A[j][i];
+          if(b<=ans)continue;
+          if(b<h||(b===h&&!strict))ans=b;
+          else ans=max(ans,floor(A,i,h,strict));
+        }
+      }
+      m.set(h,ans);return ans;
+    }
+    const prev=(A,j,h)=>floor(A,j,h,true);
+    function next(A,j,h) {
+      const c=cache(A,j).next;
+      if(c.has(h))return c.get(h);
+      let out;
+      if(root(h)===j) {
+        const {prefix,d}=info(h);
+        out=prefix&&d+1n===deg(prefix)?prefix:address(prefix,j,d+1n);
+      } else {
+        let t='';
+        for(let i=0;i<j;++i)if(A[j][i]>h) {
+          const u=next(A,i,floor(A,i,h));
+          if(!t||u<t)t=u;
+        }
+        out=!t?key(j,0n):deg(t)>0n?address(t,j,0n):t;
+      }
+      c.set(h,out);return out;
+    }
+    function lower(A,c) {
+      const h=top(c);
+      if(!h)return null;
+      const r=c.lastIndexOf(h);
+      return A[r].concat(prev(A,r,h),c.slice(r+1));
+    }
+    function up(A,c) {
+      let peak='';
+      for(let j=c.length-1;j>=0;--j) {
+        const h=next(A,j,c[j]);
+        if(h>peak&&A[j].every((z,i)=>z===c[i]))
+          return A[j].map((z,i)=>min(z,floor(A,i,h))).concat(h,c.slice(j+1));
+        peak=max(peak,c[j]);
+      }
+      throw new Error('非首列找不到数值后继。');
+    }
+    // The real edges in column j are the union of the eligible initial
+    // segments selected at earlier columns. One edge ending in degree d
+    // introduces d free ports just before it, each with the same mass.
+    let nodes=0,visits=0;
+    const nodeLimit=options.maxNodes??180000;
+    // Compressed arithmetic for columns with very long jump intervals.
+    // A trie is traversed in postorder. At each address u the earliest
+    // owner and all active descendants update simultaneously. A child
+    // subtracts its nearest active parent's pre-update value. The last
+    // component integrates the new value in the requested column.
+    const stem=(b,p)=>b.slice(0,-1)+String(p).padStart(10,'0');
+    const component=(h,head)=>{
+      const f=head.length,n=Number(h.slice(f,f+6));
+      return BigInt(h.slice(f+6,f+6+n));
+    };
+    const matrixMemo=new Map();
+    let work=0;
+    function charge(n){
+      work+=n;
+      assert(work<=(options.maxWork??200000000),'本次数值计算达到预算，尚未得出结果。');
+    }
+    function unit(n){
+      return Array.from({length:n},(_,i)=>Array.from({length:i+1},(_,j)=>i===j?1n:0n));
+    }
+    function product(A,B){
+      const C=B.map(row=>row.slice());
+      for(let i=1;i<A.length;i++)for(let k=0;k<i;k++){
+        const a=A[i][k];
+        if(a!==0n)for(let j=0;j<=k;++j)C[i][j]+=a*B[k][j];
+      }
+      return C;
+    }
+    function act(A,x,inverse=false) {
+      const y=x.slice();
+      for(let i=1;i<y.length;i++)for(let j=0;j<i;j++)
+        if(A[i][j]!==0n)y[i]+=inverse?-A[i][j]*y[j]:A[i][j]*x[j];
+      return y;
+    }
+    function diffMatrices(values,n){
+      const out=Array.from({length:n},(_,i)=>Array.from({length:i},()=>[]));
+      for(let i=1;i<n;++i)for(let j=0;j<i;++j){
+        let seq=values.slice(0,1+(i-j)*(i+j+1)/2).map(m=>m[i][j]);
+        const a=out[i][j];
+        while(seq.length){
+          a.push(seq[0]);
+          let some=false;
+          for(let k=0;k+1<seq.length;k++){seq[k]=seq[k+1]-seq[k];if(seq[k]!==0n)some=true}
+          seq.pop();if(!some)break;
+        }
+        while(a.length&&a.at(-1)===0n)a.pop();
+      }
+      return out;
+    }
+    // On an interval with no cut strictly inside a subtree, the active
+    // graph E is constant. G_p(n) reads that subtree for 0 <= d < n.
+    // G_p(n+1) = U_p G_{q_last}(n)...G_{q_first}(n) G_p(n).
+    // Unipotence bounds degree(i,j) by (i(i+1)-j(j+1))/2. Only integer
+    // addition and multiplication and exact binomial division are used.
+    function matrices(E,hasLast,need) {
+      const m=E.length,n=m+1,D=m*(m+1)/2;
+      const id=(hasLast?'t':'f')+E.map(r=>r.map(x=>x?'1':'0').join('')).join('/');
+      let a=matrixMemo.get(id);
+      if(!a){
+        charge(2*n*n*n);
+        const u=E.map((r,p)=>{
+          const a=unit(n);
+          for(let i=p+1;i<m;i++)if(r[i]){
+            for(let j=i-1;j>=p;j--)if(r[j]&&E[j][i]){a[i][j]--;break}
+          }
+          if(hasLast&&r[m-1])for(let j=0;j<m;j++)a[m][j]=a[m-1][j];
+          return a;
+        });
+        a={u,g:E.map(()=>unit(n)),values:[unit(n)],coeff:null};
+        if(matrixMemo.size>90)matrixMemo.clear();
+        matrixMemo.set(id,a);
+      }
+      const lim=Number(min(need,BigInt(D)));
+      for(let t=a.values.length;t<=lim;t++){
+        charge(m*m*m*(1+m*m)/4);
+        for(let p=0;p<m;p++){
+          let v=a.g[p];
+          for(let q=p+1;q<m;q++)if(E[p][q])v=product(a.g[q],v);
+          a.g[p]=product(a.u[p],v);
+        }
+        a.values.push(a.g[0]);
+      }
+      if(need>BigInt(D)&&!a.coeff)a.coeff=diffMatrices(a.values,n);
+      return k=>{
+        if(k<BigInt(a.values.length))return a.values[Number(k)];
+        charge(n*n*D/2);
+        const bin=[1n];
+        for(let i=1;i<=D;i++)bin.push(bin[i-1]*(k-BigInt(i-1))/BigInt(i));
+        const M=unit(n);
+        for(let i=1;i<n;i++)for(let j=0;j<i;j++) {
+          const c=a.coeff[i][j];
+          for(let k=0;k<c.length;k++)M[i][j]+=bin[k]*c[k];
+        }
+        return M;
+      };
+    }
+    function sweep(profile,goal,amount) {
+      const {j,previous}=profile,A=previous;
+      charge((j+1)*(j+1));
+      const v=Array.from({length:j+1},(_,i)=>A[i].value),edges=[];
+      for(let i=0;i<j;i++)for(let q=i+1;q<=j;q++)if(A[q].col[i])edges.push(A[q].col[i]);
+      if(goal)edges.push(goal);
+      let accum=0n,found='';
+      const seek=amount!==null;
+      function finish(h){
+        assert(!found,'重复读到目标地址。');found=h;
+      }
+      function single(b,p,d) {
+        const h=address(b,p,d),active=[p];
+        for(let i=p+1;i<=j;i++)if(A[i].col[p]>=h)active.push(i);
+        for(let i=1;i<active.length&&!found;i++)group(h,active[i]);
+        if(found)return;
+        for(let i=active.length-1;i>0;--i){
+          const m=active[i];let z=i-1;
+          while(z>0&&A[m].col[active[z]]<h)--z;
+          v[m]-=v[active[z]];
+          assert(v[m]>0n,'地址递推得到非正阶差。');
+        }
+        if(active.at(-1)===j){
+          accum+=v[j];
+          if(seek?accum>=amount:h===goal)finish(h);
+        }
+      }
+      function plain(b,p,lo,hi){
+        if(found||lo>=hi)return;
+        const h=address(b,p,lo),active=[p];
+        for(let i=p+1;i<=j;i++)if(A[i].col[p]>=h)active.push(i);
+        if(active.length===1)return;
+        if(hi<=3n||hi<=9n&&active.length<=5){
+          for(let d=lo;d<hi&&!found;d++)single(b,p,d);
+          return;
+        }
+        charge(active.length*active.length);
+        const E=active.map(i=>active.map(q=>i===q||q>i&&A[q].col[i]>=h));
+        const mat=matrices(E,active.at(-1)===j,hi);
+        const w=active.map(i=>v[i]).concat(accum),base=lo?act(mat(lo),w,true):w;
+        const value=k=>k===lo?w:act(mat(k),base);
+        let result=value(hi),hit=null;
+        if(seek&&result.at(-1)>=amount){
+          let l=lo,r=hi;
+          while(r-l>1n){
+            const x=(l+r)>>1n;
+            if(value(x).at(-1)>=amount)r=x;else l=x;
+          }
+          hit=l;result=value(l);
+        }
+        for(let i=0;i<active.length;i++)v[active[i]]=result[i];
+        accum=result.at(-1);
+        if(hit!==null)single(b,p,hit);
+      }
+      function group(b,p) {
+        charge(j+1);
+        const D=b?deg(b):null;
+        if(D===0n)return;
+        const head=stem(b,p);
+        if(p===j){
+          let n=null;
+          if(seek)n=(amount-accum-1n)/v[j]+1n;
+          else if(goal.startsWith(head))n=component(goal,head)+1n;
+          if(n!==null&&(D===null||n<=D)){
+            accum+=n*v[j];finish(address(b,j,n-1n));return;
+          }
+          assert(D!==null,'目标地址不在所用列上。');accum+=D*v[j];return;
+        }
+        let N=0n;
+        for(let i=p+1;i<=j;i++){
+          const h=A[i].col[p];
+          if(h.startsWith(head)){
+            const k=component(h,head);
+            N=max(N,k+(address(b,p,k)===h?1n:0n));
+          }else if(h>head){assert(D!==null,'地址超过所属列。');N=D;break;}
+        }
+        if(D!==null)N=min(N,D);
+        if(!N)return;
+        const cuts=new Set();
+        for(const h of edges)if(h.startsWith(head)){
+          const k=component(h,head);
+          if(k<N)cuts.add(k);
+        }
+        let lo=0n;
+        for(const d of [...cuts].sort((a,b)=>a<b?-1:a>b?1:0)){
+          plain(b,p,lo,d);
+          if(found)return;
+          single(b,p,d);
+          if(found)return;
+          lo=d+1n;
+        }
+        plain(b,p,lo,N);
+      }
+      for(let i=0;i<=j&&!found;i++)group('',i);
+      assert(found&&(seek?accum>=amount:found===goal),'数值搜索没有定位目标地址。');
+      return [found,accum];
+    }
+    function massAt(p,h) {
+      if(!h)return 0n;
+      if(p.sparse){
+        const cached=p.masses.get(h);if(cached!==undefined)return cached;
+        const [,z]=sweep(p,h,null);p.masses.set(h,z);return z;
+      }
+      if(info(h).first===p.j)return p.total+deg(h)+1n;
+      const i=first(p.events,e=>e.h>=h);
+      if(i===p.events.length)return p.total;
+      const e=p.events[i];
+      if(e.h===h)return e.total;
+      assert(root(h)===p.j&&info(h).prefix===e.h,'地址没有对应的数值位置。');
+      return e.base+e.before*(deg(h)+1n);
+    }
+    function takeMass(p,x) {
+      if(p.sparse){const r=sweep(p,'',x);p.masses.set(...r);return r;}
+      if(x>p.total)return [key(p.j,x-p.total-1n),x];
+      const e=p.events[first(p.events,e=>e.total>=x)];
+      if(e.total-e.after<x)return [e.h,e.total];
+      const d=(x-e.base-1n)/e.before;
+      return [address(e.h,p.j,d),e.base+e.before*(d+1n)];
+    }
+    function addProfile(profiles,c,value) {
+      const j=c.length,contrib=new Map();
+      let sparse=options.sparse===true,estimate=0n;
+      for(let i=0;i<j;i++)if(c[i]){
+        if(profiles[i].sparse){sparse=true;break;}
+        estimate+=profiles[i].count+(info(c[i]).first===i?deg(c[i])+1n:0n);
+      }
+      if(sparse||options.sparse!==false&&estimate>BigInt(Math.max(1,Math.min(8000,nodeLimit-nodes)))) {
+        profiles.push({j,col:c,value,sparse:true,previous:profiles,masses:new Map()});
+        return;
+      }
+      function inc(h,weight) {
+        ++visits;
+        if(!contrib.has(h)){
+          if(++nodes>nodeLimit)throw new Error('当前山脉超过节点预算，未得出结果。');
+          contrib.set(h,weight);
+        }else contrib.set(h,contrib.get(h)+weight);
+      }
+      for(let i=0;i<j;++i)if(c[i]){
+        const last=c[i],p=profiles[i];
+        for(const e of p.events) {
+          const n=e.h<=last?deg(e.h):info(last).prefix===e.h?deg(last)+1n:0n;
+          for(let d=0n;d<n;d++)inc(address(e.h,i,d),e.before);
+          if(e.h>last)break;
+          inc(e.h,e.after);
+          if(e.h===last)break;
+        }
+        if(info(last).first===i)for(let d=0n;d<=deg(last);d++)inc(key(i,d),1n);
+      }
+      let v=value,total=0n;
+      const events=[];
+      for(const h of [...contrib.keys()].sort()){
+        const before=v,base=total;
+        v-=contrib.get(h);
+        total+=before*deg(h)+v;
+        events.push({h,base,before,after:v,total});
+      }
+      assert(v===1n,'阶差列顶端未归一。');
+      profiles.push({j,col:c,value,total,events,count:events.reduce((n,e)=>n+deg(e.h)+1n,0n)});
+    }
+    function readColumn(p,v) {
+      const c=new Array(p.length).fill('');
+      for(let j=c.length-1;j>=0;--j)if(v>p[j].value){
+        const [h,b]=takeMass(p[j],v-p[j].value);
+        c[j]=h;v-=b;
+      }
+      assert(v===1n,'列值分解未归一。');return c;
+    }
+    function encode(vals) {
+      const p=[];
+      return vals.map((v,j)=>{
+        const c=readColumn(p,v);
+        if(j+1<vals.length)addProfile(p,c,v);
+        return c;
+      });
+    }
+    function decode(A,check=true,p=[]) {
+      return A.map((c,j)=>{
+        let v=1n;
+        assert(c.length===j,'列宽不符。');
+        for(let i=0;i<j;i++)if(c[i]){
+          assert(has(A,i,c[i]),'第 '+(j+1)+' 列的祖先地址不存在。');
+          v+=massAt(p[i],c[i]);
+        }
+        if(check)assert(same(c,readColumn(p,v)),'第 '+(j+1)+' 列反向读数不符。');
+        if(j+1<A.length)addProfile(p,c,v);
+        return v;
+      });
+    }
+    function gate(m,c) {
+      const h=top(c),a=c.lastIndexOf(h);
+      assert(h&&a>=0&&a<m,'缺少坏根。');
+      return {m,c,h,a,w:m-a};
+    }
+    function copyColumn(A,a,d,old) {
+      const z=a+d,b=shift(old[a],a,d),c=old.slice(0,a);
+      for(let j=a;j<z;j++)c.push(min(A[z][j],floor(A,j,b)));
+      for(let j=a;j<old.length;j++)c.push(shift(old[j],a,d));
+      return c;
+    }
+    function at(A,g,i,virtual=false) {
+      const {m,c,a,w}=g;
+      if(i===m)return virtual?c:lower(A,c);
+      const u=a+1+(i-a-1)%w;
+      return copyColumn(A,a,i-u,u===m&&virtual?c:A[u]);
+    }
+    function unfold(A,n,virtual=false) {
+      const m=A.length-1;
+      if(m<0)return [];
+      const T=A.slice(0,m);
+      if(!top(A[m]))return T;
+      const g=gate(m,A[m]);
+      assert(m+n*g.w+(virtual?1:0)<=(options.maxColumns??4000),'展开超出列数预算。');
+      for(let i=m;i<m+n*g.w;i++)T.push(at(T,g,i));
+      if(virtual)T.push(at(T,g,T.length,true));
+      return T;
+    }
+    function locate(A,saved=[]) {
+      if(A.length<3)return null;
+      if(!saved.length)saved[2]=gate(1,up(A,A[1]));
+      for(let x=saved.length-1;x<A.length;++x) {
+        let g=saved[x];const d=cmp(at(A,g,x),A[x]);
+        if(d<0) {
+          const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w;
+          assert(a<v&&v<x,'越界列与周期不相容。');
+          return {...g,x,v,f:x-v+a};
+        }
+        if(d>0)g=gate(x,up(A,A[x]));
+        saved[x+1]=g;
+      }
+      return null;
+    }
+    // Invert the simultaneous motion of all root coordinates. The first
+    // address component in the inserted interval is rounded upwards.
+    function unshift(h,a,v) {
+      if(!h||root(h)<a)return {h,gap:false};
+      let out='';
+      for(const [q,t] of pairs(h)) {
+        if(q>=a&&q<v)return {h:address(out,a,0n),gap:true};
+        out=address(out,q>=v?q-(v-a):q,t);
+      }
+      return {h:out,gap:false};
+    }
+    function project(A,g) {
+      const {a,x,v,f}=g,d=v-a,c=A[x],u=new Array(f);
+      let stop=-1,kind='direct';
+      for(let j=f-1;j>=a;j--) {
+        const z=c[j+d],r=unshift(z,a,v);
+        const cross=j===a&&c.slice(a,v).some(e=>e>z);
+        if(r.gap||cross||!has(A,j,r.h)){
+          stop=j;
+          kind=cross?r.gap?'bridge':'cap':'lift';
+          const h=next(A,j,floor(A,j,r.h,!cross||r.gap));
+          u[j]=h;break;
+        }
+        u[j]=r.h;
+      }
+      if(stop>=0) {
+        const h=u[stop];
+        assert(u.slice(stop+1).every(e=>e<h),'投影后的右侧出现过高地址。');
+        for(let j=0;j<stop;++j)u[j]=min(A[stop][j],floor(A,j,h));
+      }else for(let j=0;j<a;j++)u[j]=c[j];
+      const k=top(u),r=u.lastIndexOf(k),F=A.slice(0,f).concat([u]);
+      assert(k&&cmp(u,A[f])>0,'投影没有提高首个变化列。');
+      const left=copyColumn(A,a,d,lower(A,u)),right=copyColumn(A,a,d,u);
+      assert(cmp(left,c)<0&&cmp(c,right)<=0,'末列越出投影区间。');
+      const D=lower(A,c);
+      return {F,r,k,kind,stop,seam:!same(left,D),D};
+    }
+    function paste(A,t,F) {
+      const d=F.length-t;
+      return F.concat(A.slice(t).map(c=>{
+        const p=c.slice(0,Math.min(t,F.length));
+        if(d>0)p.push(...new Array(d).fill(''));
+        if(d<0)for(let i=F.length;i<t;++i)assert(!c[i],'待删列仍有后段引用。');
+        return p.concat(c.slice(t).map(z=>shift(z,t,d)));
+      }));
+    }
+    function child(A,i,a) {
+      for(let b=a+1;b<i;b++)if(A[i][b])return b;
+      assert(i>a&&A[i][a],'缺少底行分支。');return i;
+    }
+    function end(A,a,h) {
+      const i=A.findLastIndex(c=>c[a]>h);
+      if(i<0)return -1;
+      const b=child(A,i,a);
+      return A.findLastIndex((c,j)=>j===b||j>b&&c[b]!==empty);
+    }
+    // The first address *after* the transported predecessor is the
+    // corrected cut. A positive final exponent already has an internal
+    // predecessor in the same run, with no inserted slot in between.
+    function split(A,a,h,l) {
+      const c=A[l],m=top(c),y=c.lastIndexOf(m),q=root(m);
+      const T=A.slice(0,a+1).concat([A[a].concat(h)]);
+      for(let i=a+1;i<l;++i)T.push(copyColumn(T,a,1,A[i]));
+      const U=copyColumn(T,a,1,lower(A,c));
+      const corrected=up(T,U);
+      const sat=y===a&&m<=h&&deg(m)===0n&&end(A,q,m)>l;
+      if(sat) {
+        const raw=copyColumn(T,a,1,c);
+        T.push(raw.map((b,i)=>min(b,floor(T,i,m,i>a+1))));
+      }else T.push(corrected);
+      return paste(A,l+1,T);
+    }
+    function change(A,g,protect=false) {
+      const {a,x,v,f,h}=g;
+      if(h===next(A,a,''))return {Q:paste(A,v,A.slice(0,a)),kind:'sibling'};
+      const {F,r,k,kind,seam,stop,D}=project(A,g);
+      const b=child(A,x,a),more=x+1<A.length&&!!A[x+1][b];
+      const q=root(k),u=root(h);
+      const low=r===a&&k<h,cut=low&&A[x][v]<k;
+      const cap=low&&seam&&!cut&&D[v]<k;
+      const capH=u===a&&deg(h)>0n?info(h).prefix:h;
+      const e0=low&&deg(k)===0n?end(A,q,k):-1,e2=capH?end(A,a,capH):-1;
+      const e1=u<a&&deg(h)===0n?end(A,u,h):-1;
+      const active=more||(seam&&!(cap&&e0>x)),t=active?b:x+1;
+      // A positive free exponent has an internal predecessor. A clone
+      // can only be forced at the enclosing real event (if there is one).
+      let base=a,mask=capH||h,l=e2;
+      if(u<a&&e1>=t&&A.slice(t).some(c=>c[a]>=h)){base=u;l=e1}
+      if((cut||cap&&active&&!more&&e2<=x)&&e0>=t){base=q;mask=k;l=e0}
+      const guard=l>=t;
+      const spacer=protect&&guard&&base<q&&q<=a&&end(A,q,k)>=x;
+      if(spacer){
+        const H=prev(A,a,h);
+        F.push(A[a].map((y,i)=>min(y,floor(A,i,H))).concat(H,new Array(f-a).fill('')));
+      }
+      const Q=guard?paste(split(A,base,mask,l),base+1,F):paste(A,t,F);
+      return {Q,kind,b,active,guard,seam,stop,base,mask,l,spacer,exposed:cap&&e0>x};
+    }
+  function fromRaisedPrefix(A,f,g) {
+    if (f===g.m) return true;
+    let t=gate(f,up(A,A[f]));
+    for (let i=f+1;i<=g.m;i++) {
+      const d=cmp(at(A,t,i),i===g.m ? g.c : A[i]);
+      if (d<0) return false;
+      if (d>0 && i<g.m) t=gate(i,up(A,A[i]));
+    }
+    return true;
+  }
+  function laterGate(A,first) {
+    for (let m=A.length-2;m>first.m;m--) {
+      const g=gate(m,up(A,A[m]));
+      for (let x=m+1;x<A.length;x++) {
+        const d=cmp(at(A,g,x),A[x]);
+        if (d===0) continue;
+        if (d<0) {
+          const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w,f=x-v+a;
+          if (fromRaisedPrefix(A,f,g)) return {...g,x,v,f,relative:true};
+        }
+        break;
+      }
+    }
+    return first;
+  }
+  // First failing column, shortest return period. See returns.md.
+  function shortestGate(A,first) {
+    const x=first.x;
+    let best=first;
+    search: for (let m=x-1;m>=1 && best.w>1;--m) {
+      const g=gate(m,up(A,A[m]));
+      if (g.w>=best.w) continue;
+      for (let j=m+1;j<x;j++) if (cmp(at(A,g,j),A[j])) continue search;
+      if (cmp(at(A,g,x),A[x])>=0) continue;
+      const {a,w}=g,v=a+Math.floor((x-a-1)/w)*w;
+      best={...g,x,v,f:x-v+a};
+    }
+    assert(fromRaisedPrefix(A,best.f,best),'最短周期无法从相应前缀到达。');
+    return best;
+  }
+  // A full virtual copy is redundant. Its final bad root is the
+  // position of the previous last column. Match the entire table before
+  // contracting it. The cofinal identity (X^(1))[n] = X[n+1] applies.
+  function contract(A) {
+    const x=A.length-1, h=top(A[x]);
+    if (!h) return null;
+    const m=A[x].lastIndexOf(h), w=x-m, a=m-w;
+    if (a<0) return null;
+    const c=up(A,A[m]), g=gate(m,c);
+    if (g.a!==a || shift(g.h,a,w)!==h) return null;
+    for (let i=x;i>=m;--i) if (!same(A[i],at(A,g,i,i===x))) return null;
+    return {g:{...g,x,v:m,f:m},Q:A.slice(0,m).concat([c]),kind:'fold'};
+  }
+    function standardPath(A,values,p) {
+      if(A.length<2)return {seed:'1,2',deletions:2-A.length,rounds:[]};
+      const seed='1,'+(values[1]+1n),rounds=[];
+      let g=gate(1,up(A,A[1]));
+      function add(n,from,to) {
+        const copies=Math.ceil((n-g.m)/g.w);
+        rounds.push({column:g.m+1,root:g.a+1,copies,take:n,trim:g.m+copies*g.w-n,
+          from:String(from),to:String(to),lowerings:String(from-to)});
+      }
+      for(let i=2;i<A.length;i++){
+        const c=at(A,g,i),d=cmp(c,A[i]);
+        assert(d>=0,'输出的第 '+(i+1)+' 列超过生成路径。');
+        if(d>0){
+          const v=p?c.reduce((s,h,j)=>s+massAt(p[j],h),1n):decode(A.slice(0,i).concat([c]),false).at(-1);
+          assert(v>values[i],'数值不符合路径上的比较。');
+          add(i+1,v,values[i]+1n);g=gate(i,up(A,A[i]));
+        }
+      }
+      add(A.length,values.at(-1),values.at(-1));
+      return {seed,deletions:0,rounds};
+    }
+    function normalize(src) {
+      const vals=parse(src),saved=[],history=[],stats={fold:0,lift:0,bridge:0,cap:0,sibling:0,direct:0,split:0,kept:0,spacer:0,relative:0,shortest:0};
+      const stepsLimit=options.maxSteps??10000,columns=options.maxColumns??2000;
+      assert(vals.length<=columns,'输入超过列数预算。');
+      let steps=0,peak=vals.length,A=encode(vals);
+      const fast=options.shortcuts===false?0:2048+64*A.length;
+      for(;;){
+        let g=locate(A,saved);if(!g)break;
+        assert(steps<stepsLimit,'达到改写次数上限，尚未得出标准式。');
+        const protect=steps>=fast;
+        const short=protect?null:contract(A);
+        if(protect)g=shortestGate(A,g);
+        else if(!short&&options.relative!==false)g=laterGate(A,g);
+        const z=short||change(A,g,protect),Q=z.Q;
+        if(short)g=z.g;
+        assert(Q.length<=columns,'中间式超过列数预算，尚未得出标准式。');
+        assert(g.f<Q.length&&cmp(Q[g.f],A[g.f])>0,'首个变化列没有严格提高。');
+        ++steps;peak=Math.max(peak,Q.length);stats[z.kind]++;
+        if(protect)stats.shortest++;
+        if(g.relative)stats.relative++;
+        if(z.guard)stats.split++;
+        if(z.spacer)stats.spacer++;
+        if(z.guard||z.active)stats.kept++;
+        const want=history.length<(options.trace??0);
+        let decoded;
+        if(options.verifySteps||want||options.onStep)decoded=decode(Q);
+        if(want||options.onStep) {
+          const row={step:steps,x:g.x+1,a:g.a+1,v:g.v+1,f:g.f+1,period:g.w,key:name(g.h),
+            kind:z.kind,relative:!!g.relative,shortest:protect,spacer:!!z.spacer,keep:!!(z.guard||z.active),
+            split:z.guard?{at:z.base+1,through:z.l+1,key:name(z.mask)}:null,
+            before:A.length,after:Q.length,result:show(decoded)};
+          if(want)history.push(row);
+          if(options.onStep)options.onStep(row);
+        }
+        A=Q;
+        saved.length=g.f<2?0:Math.min(saved.length,g.f+1);
+        if(options.progress&&(steps===1||steps%100===0))options.progress({steps,columns:A.length,peak});
+      }
+      const p=[],result=decode(A,true,p);
+      assert(!locate(A),'结果没有通过重新扫描。');
+      const path=options.path===false?null:standardPath(A,result,p);
+      return {input:show(vals),output:show(result),standard:!steps,length:A.length,steps,peak,stats,history,path};
+    }
+    function expand(src,n,virtual=false) {
+      assert(Number.isSafeInteger(n)&&n>=0,'复制次数须为非负整数。');
+      return show(decode(unfold(encode(parse(src)),n,virtual)));
+    }
+    return {normalize,expand,isStandard:src=>!locate(encode(parse(src))),tables:{
+      info,root,key,address,name,pairs,deg,shift,has,prev,floor,next,same,cmp,top,sameTable,encode,decode,lower,up,copyColumn,gate,at,unfold,locate,project,split,end,change,shortestGate,laterGate,contract,fromRaisedPrefix,standardPath,readColumn,addProfile,massAt,takeMass
+    }};
+  }
+  return {create,parse,show,normalize:(s,o)=>create(o).normalize(s),expand:(s,n,virtual=false,o)=>create(o).expand(s,n,virtual),
+    isStandard:(s,o)=>create(o).isStandard(s)};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=OmegaYNormal;
+
+/* This module checks generatedness using only the original sparse ordinal
+ * mountain, independently of the address rewrite. See OmegaReach.lean.
+ * It never infers non-standardness or rank equality from a timeout.
+ */
+'use strict';
+const OmegaCheck=(()=>{
+  const O=typeof module!=='undefined'&&module.exports?require('../engine.js'):YOmega;
+  const limits=/超过|最多支持|至多 1000 位|计算量|预算/;
+  function assert(ok,msg){if(!ok)throw Error('原生复核不一致。'+msg)}
+  function within(s){
+    if(s.length>125||s.some(x=>x>10n**900n)||s.length>1&&s[1]>140n)
+      throw Error('输入超过逐节点复核预算。');
+  }
+  // y is a current upper expression. If the target x first drops at i,
+  // keep prefix x[0..i), raise x[i] by one, and take that expression's
+  // fundamental sequence. Compare only the prefix needed to find the
+  // next difference. Its finite truncations are nested by prefix.
+  function reachable(source,target){
+    let y=source,x=target,i=0,calls=0,nodes=0;
+    const rounds=[];
+    within(source);within(target);
+    while(i<x.length){
+      while(i<y.length&&i<x.length&&x[i]===y[i])++i;
+      if(i===x.length)break;
+      if(i>=y.length||x[i]>y[i])return {status:'no',at:i+1,expected:String(y[i]??'结束'),found:String(x[i]),rounds,calls,nodes};
+      const lead=x.slice(0,i).concat(x[i]+1n);
+      const old=y;
+      let n=1,j=i+1;
+      for(;;){
+        if(++calls>360||nodes>260000)throw Error('生成路径超过逐节点复核预算。');
+        const step=O.expand(lead,n);
+        y=step.result;
+        const cost=step.after.columns.reduce((a,c)=>a+c.length,0);
+        nodes+=cost;
+        assert(y[i]===x[i]&&step.root,'展开首项不符。');
+        while(j<y.length&&j<x.length&&y[j]===x[j])++j;
+        if(j<x.length&&j===y.length){
+          const want=Math.ceil((x.length-i)/step.badPartLength);
+          n=Math.min(n*2,want);continue;
+        }
+        rounds.push({column:i+1,root:step.root.column+1,copies:n,reach:j,
+          trim:old.length-i-1,lowerings:String(old[i]-lead[i]),value:String(lead[i])});
+        break;
+      }
+      i=j;
+    }
+    return {status:'yes',trim:y.length-x.length,rounds,calls,nodes};
+  }
+  function standard(x){return reachable([1n,(x[1]??0n)+2n],x)}
+  // Replay a short witness. D abbreviates exactly one [1] followed by
+  // enough zero-copy steps, hence any number of consecutive D is compact.
+  function replay(x,P){
+    let y=P.seed.split(',').map(BigInt),nodes=0;
+    assert(y.length===2&&y[0]===1n&&y[1]>=2n,'种子错误。');
+    assert(Number.isSafeInteger(P.deletions)&&P.deletions>=0&&P.deletions<=2,'起始删除数不符。');
+    within(y);within(x);
+    y.length-=P.deletions;
+    for(const r of P.rounds){
+      if(nodes>260000)throw Error('路径复算超过逐节点复核预算。');
+      const c=O.expand(y,r.copies);
+      assert(c.root&&y.length===r.column&&r.root===c.root.column+1,'坏根或控制列不符。');
+      nodes+=c.after.columns.reduce((a,b)=>a+b.length,0);
+      y=c.result;
+      assert(Number.isSafeInteger(r.take)&&0<r.take&&r.take<=y.length&&y.length-r.take===r.trim,'截取长度不符。');
+      y.length=r.take;
+      const t=BigInt(r.to);
+      assert(String(y.at(-1))===r.from&&t>0n&&y.at(-1)>=t&&String(y.at(-1)-t)===r.lowerings,'减一次数不符。');
+      y[y.length-1]=t;
+    }
+    assert(x.length===y.length&&x.every((v,i)=>v===y[i]),'路径终点不同。');
+    return {status:'yes',nodes,calls:P.rounds.length};
+  }
+  function attempt(f){
+    try{return f()}catch(e){if(limits.test(e.message))return {status:'limit',reason:e.message};throw e}
+  }
+  function verify(data,read){
+    const source=read(data.input),dest=read(data.output);
+    const input=attempt(()=>standard(source));
+    assert(input.status==='limit'||(input.status==='yes')===data.standard,'输入的标准性判断不同。');
+    const output=attempt(()=>replay(dest,data.path));
+    return {input,output};
+  }
+  return {standard,reachable,replay,verify};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=OmegaCheck;
+
+/* Conversion between lifted 1-Y and the exact ω-Y interval below (1,4).
+ * Executable forward map: 1-Y normalization of the common low drawing.
+ * Its inverse searches the bounded children of a single ω-Y prefix, using
+ * the canonical 1-Y order. A failed bound never counts as equality.
+ */
+'use strict';
+const OneOmega=(()=>{
+  const node=typeof module!=='undefined'&&module.exports;
+  const W=node?require('./normal.js'):OmegaYNormal;
+  const Y=node?require('../../y1/normalization/normal.js'):OneYNormal;
+  const D=Y.tables;
+  const check=(b,m)=>{if(!b)throw Error(m)};
+  function cmp(a,b){
+    for(let j=0;j<Math.min(a.length,b.length);j++){
+      if(a[j]!==b[j])return a[j]<b[j]?-1:1;
+    }
+    return Math.sign(a.length-b.length);
+  }
+  function order(A,B){
+    for(let i=0;i<Math.min(A.length,B.length);i++){
+      const c=D.cmp(A[i],B[i]);if(c)return c;
+    }
+    return Math.sign(A.length-B.length);
+  }
+  // All rows are below ω². A cap (p,1) contributes one new band.
+  // H[p] counts completed bands at p. An interior key ((p,1),(q,0))
+  // denotes (H[p],q), whose owner is q, rather than p.
+  function transform(T,c,H){
+    let height=0;
+    const col=c.map((h,i)=>{
+      if(!h)return 0;
+      const a=T.info(h),p=a.first;
+      if(!a.prefix){
+        check(a.d<=1n,'存在 ω² 或更高的行，超出 1-Y 可表示的初段。');
+        if(a.d===1n&&p===i)height++;
+        return D.key(H[p]+Number(a.d),p);
+      }
+      check(T.info(a.prefix).prefix===''&&T.deg(a.prefix)===1n&&a.d===0n,'地址超出 ω² 以下的范围。');
+      return D.key(H[p],a.q);
+    });
+    return {height,col};
+  }
+  function floorLevel(T,A){
+    for(let i=1;i<A.length;i++){
+      for(let j=0;j<i;j++)if(A[i][j]>T.key(j,1n))return {column:i+1,root:j+1,key:T.name(A[i][j])};
+    }
+    return null;
+  }
+  function flatten(T,A){
+    const heights=[],B=[];
+    for(const c of A){
+      const v=transform(T,c,heights);heights.push(v.height);B.push(v.col);
+    }
+    return {heights,B};
+  }
+  function common(src,options={}){
+    const w=W.parse(src),T=W.create(options).tables,A=T.encode(w),high=floorLevel(T,A);
+    if(high)return {low:false,high};
+    const {heights,B}=flatten(T,A);
+    const C=D.encode(w);
+    check(D.sameTable(B,C),'两种山脉的祖先表在展平后不相同。');
+    return {low:true,heights};
+  }
+  function create(options={}){
+    const maxSteps=options.maxSteps??20000, maxColumns=options.maxColumns??2000;
+    const maxTrials=options.maxTrials??50000;
+    const trace=options.trace??120;
+    const stats={probes:0,edits:0,peak:0,rounds:0,fast:0};
+    const history=[];
+    const yOpts={maxSteps,maxColumns,path:false};
+    function log(row){stats.rounds++;if(history.length<trace)history.push(row)}
+    // Work with label tables only for intermediate comparisons. Their order
+    // is reverse lexicographic inside a column and lexicographic outside.
+    // Once a table is greater, all its later rewrites are greater as well.
+    function compareRank(A,target){
+      check(++stats.probes<=maxTrials,'达到比较次数上限，尚未确定转换结果。');
+      if(options.progress&&stats.probes%60===0)options.progress({...stats});
+      const fast=options.shortcuts===false?0:2048+64*A.length,saved=[];
+      for(let steps=0;;steps++){
+        const d=order(A,target);
+        if(d>=0){if(d>0)stats.fast++;return d}
+        const g=D.locate(A,saved);
+        if(!g)return d;
+        check(steps<maxSteps,'某个中间式达到了 1-Y 改写上限，未得到转换结果。');
+        const strict=steps>=fast,fold=strict?null:D.contract(A);
+        const u=fold?fold.g:strict?D.shortestGate(A,g):D.laterGate(A,g);
+        const z=fold||D.change(A,u,strict);
+        check(z.Q.length<=maxColumns,'比较时的中间式超出列数预算，未得到转换结果。');
+        check(D.cmp(z.Q[u.f],A[u.f])>0,'比较中首个变化列未提高。');
+        stats.edits++;stats.peak=Math.max(stats.peak,z.Q.length);
+        A=z.Q;saved.length=u.f<2?0:Math.min(saved.length,u.f+1);
+      }
+    }
+    function invert(y){
+      if(y.length<=1||y[1]<=3n&&W.isStandard(y,options)){
+        log({kind:'same',take:y.length,probes:0});return y;
+      }
+      check(y[1]>=4n,'初段重合性检查失败。');
+      check(y[1]-1n<=BigInt(maxColumns),'ω-Y 结果的起始段已经超过列数上限。');
+      const target=D.encode(y),n=Number(y[1]-2n);
+      const T=W.create(options).tables;
+      const w=[],A=[],H=[],B=[],p=[];
+      const value=c=>c.reduce((v,h,j)=>v+T.massAt(p[j],h),1n);
+      function append(c,d){
+        const b=transform(T,c,H);
+        A.push(c);B.push(b.col);H.push(b.height);w.push(d);
+      }
+      function storeProfile(){T.addProfile(p,A.at(-1),w.at(-1))}
+      function finish(){
+        check(!T.locate(A),'输出并非 ω-Y 标准式。');
+        check(D.sameTable(D.encode(w),B),'输出在两种山脉上的祖先表不同。');
+        return w;
+      }
+      let g=T.gate(1,[T.key(0,2n)]);
+      append([],1n);
+      // Δ_n is (1,4)[n]. Its 1-Y representative is (1,n+2).
+      for(let j=1;j<=n;j++){
+        storeProfile();
+        const c=T.at(A,g,j);append(c,value(c));
+      }
+      const boot=compareRank(B,target);
+      check(boot<=0,'起始段比目标大。');
+      log({kind:'seed',take:w.length,probes:stats.probes,seed:String(y[1])});
+      if(boot===0)return finish();
+      let top=true;
+      while(A.length<maxColumns){
+        storeProfile();
+        const j=A.length,upper=T.at(A,g,j),M=value(upper);
+        const memo=new Map(),trials=stats.probes;
+        function test(v){
+          if(memo.has(v))return memo.get(v);
+          const c=v===M?upper:T.readColumn(p,v);
+          const b=transform(T,c,H).col;
+          const d=compareRank(B.concat([b]),target);
+          memo.set(v,d);return d;
+        }
+        function commit(v,eq){
+          const c=v===M?upper:T.readColumn(p,v);
+          append(c,v);
+          log({kind:'choose',take:w.length,limit:String(M),digit:String(v),
+               probes:stats.probes-trials,exact:eq,gate:g.m+1});
+          if(v<M)g=T.gate(j,T.up(A,c));
+        }
+        if(top){
+          // Check the end of the interval before skipping its interior.
+          check(test(M)>0,'对角上界未超过目标。');top=false;
+        }
+        let l=1n,r=M;
+        const bottom=test(l);
+        check(bottom<=0,'当前前缀的最小孩子已超过目标。');
+        if(!bottom){commit(l,true);return finish()}
+        if(options.numeric){
+          while(l<r){
+            const mid=(l+r+1n)>>1n,a=test(mid);
+            if(!a){commit(mid,true);return finish()}
+            if(a<0)l=mid;else r=mid-1n;
+          }
+        }else{
+          // Split at exact starts of intervals for a fixed ancestor
+          // address. This avoids large normal forms at arbitrary probes.
+          let offset=0n;
+          for(let q=j-1;q>=0&&l<r;q--){
+            const low=T.readColumn(p,l)[q],high=T.readColumn(p,r)[q];
+            if(low===high){offset+=T.massAt(p[q],low);continue}
+            const keys=[low];
+            while(keys.at(-1)<high){
+              const z=T.next(A,q,keys.at(-1));
+              check(z>keys.at(-1)&&z<=high,'可用地址的搜索越界。');keys.push(z);
+            }
+            let i=0,k=keys.length-1;
+            while(i<k){
+              const b=Math.ceil((i+k)/2),key=keys[b];
+              const v=offset+p[q].value+T.massAt(p[q],T.prev(A,q,key))+1n;
+              check(l<v&&v<=r,'子区间端点不在搜索范围。');
+              const a=test(v);
+              if(!a){commit(v,true);return finish()}
+              if(a<0){l=v;i=b}else{r=v-1n;k=b-1}
+            }
+            offset+=T.massAt(p[q],keys[i]);
+          }
+        }
+        check(l===r&&test(l)<0&&(l===M||test(l+1n)>0),'未找到正确的相邻边界。');
+        commit(l,false);
+      }
+      throw Error('输出超过列数预算，未得到转换结果。');
+    }
+    function convert(src,from='1-Y'){
+      check(from==='1-Y'||from==='ω-Y','来源须为 1-Y 或 ω-Y。');
+      const input=W.parse(src),forward=from==='1-Y';
+      check(input.length<=maxColumns,'输入超出列数上限。');
+      if(!forward){
+        const z=common(input,options);
+        if(!z.low)throw Object.assign(Error('超出对应范围。第 '+z.high.column+' 列含有达到 ω² 或更高的行，无法转换到 1-Y。'),{outside:true,input:W.show(input)});
+      }
+      const y0=Y.normalize(input,yOpts),one=Y.parse(y0.output);
+      const oAlready=!forward&&W.isStandard(input,options);
+      const omega=oAlready?input:invert(one);
+      const data=common(omega,options);
+      check(data.low&&cmp(omega,[1n,4n])<0,'结果未落入 (1,4) 以下的 ω-Y 初段。');
+      const native=W.normalize(omega,{...options,path:true,progress:undefined});
+      check(native.standard,'结果未通过 ω-Y 标准性检查。');
+      const same=cmp(input,omega)===0;
+      const y1=same?y0:Y.normalize(omega,yOpts);
+      check(y1.output===y0.output,'闭合复核异常，转换两端的 1-Y 标准式不同。');
+      check(Y.isStandard(one),'结果未通过 1-Y 标准性检查。');
+      if(oAlready)log({kind:'read',take:omega.length,probes:0});
+      const inputStandard=forward?y0.standard:oAlready;
+      return {from,to:forward?'ω-Y':'1-Y',input:W.show(input),one:W.show(one),omega:W.show(omega),
+        output:W.show(forward?omega:one),sourceForm:W.show(forward?one:omega),standard:inputStandard,
+        height:data.heights.length?Math.max(...data.heights):0,heights:data.heights,
+        path:native.path,stats:{...stats},history:history.slice(),readSteps:y1.steps,
+        inputSteps:y0.steps,rankImage:y1.output};
+    }
+    return {convert,compareRank,invert};
+  }
+  return {create,convert:(s,from,opts)=>create(opts).convert(s,from),
+    toOmega:(s,o)=>create(o).convert(s,'1-Y').output,toOne:(s,o)=>create(o).convert(s,'ω-Y').output,
+    common,tables:{flatten,transform,floorLevel,order}};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=OneOmega;
+
+'use strict';
+function recheck(r){
+  const source=r.from==='ω-Y';
+  const v=OmegaCheck.verify({input:source?r.input:r.omega,output:r.omega,standard:source?r.standard:true,path:r.path},OmegaYNormal.parse);
+  const w=OmegaYNormal.parse(r.omega);
+  let matched=0;
+  if(w.length&&w.length<=40&&v.output.status==='yes'){
+    for(const k of [1,2]){
+      try{
+        const a=YOmega.expand(w,k).result,b=Y1.expand(w,k).result;
+        if(a.length!==b.length||a.some((x,i)=>x!==b[i]))throw Error('两种原始展开在同一低行输入上不相同。');
+        matched++;
+      }catch(e){
+        if(/超出|超过|上限|过多|过大/.test(e.message))break;
+        throw e;
+      }
+    }
+  }
+  return {...v,matched};
+}
+self.onmessage=({data:{items,mode}})=>{
+  for(let i=0;i<items.length;i++){
+    try{
+      const r=OneOmega.convert(items[i],mode,{trace:items.length>1?20:120,progress:x=>{
+        self.postMessage({type:'progress',i,message:'第 '+(i+1)+' 行，已确定 '+x.rounds+' 段，比较 '+x.probes+' 次。'});
+      }});
+      if(items.length===1)self.postMessage({type:'preview',i,r});
+      r.verification=recheck(r);
+      self.postMessage({type:'row',i,r});
+    }catch(e){
+      const r=e.outside===true?{input:e.input,from:mode,outside:true,notice:e.message}:
+        {input:items[i],from:mode,error:e.message||String(e)};
+      self.postMessage({type:'row',i,r});
+    }
+  }
+  self.postMessage({type:'done'});
+};
+</script>
+<script>'use strict';
+globalThis.converterConfig=(()=>{
+ const cases={
+   '1-Y':[['1,4','初段起点示例'],['1,5','对应三块'],['1,4,5,6','逐列定位'],['1,4,16,64,256','多次复制'],['1,4,11,3,10,29,36','长度变短']],
+   'ω-Y':[['1,3,10','对应 1,4'],['1,3,10,37','对应 1,5'],['1,3,10,29,36','长度变长'],['1,2,5,7','非标准式'],['1,3,10,38','边界检验']]
+ };
+ let from='1-Y';
+ function direction(s,load=false){
+   from=s;
+   for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',String(b.dataset.from===s));
+   $('label').textContent=from+' 输入';
+   $('outputLabel').textContent=(from==='ω-Y'?'1-Y':'ω-Y')+' 标准式';
+   samples(cases[s]);
+   if(load)preset(cases[s][2][0]);
+ }
+ function setup(){
+   for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>{
+     if(from===b.dataset.from)return;
+     const old=$('input').value.trim();
+     const example=cases[from].some(a=>a[0]===old);
+     direction(b.dataset.from,example);
+     if(!example)reset();
+   };
+   direction(from);
+ }
+ function swap(){direction(from==='1-Y'?'ω-Y':'1-Y')}
+ function summary(r){
+   $('state').textContent=r.standard?'标准输入':'已标准化';
+   appendFact((r.output==='∅'?0:r.output.split(',').length)+' 项');
+   appendFact(r.stats.probes+' 次比较');
+   appendFact('最高层 '+r.height);
+   if(!r.verification)flag(busy?'正在复核原山脉':'复核已停止',false);
+   else if(r.verification.output.status!=='yes'||r.verification.input.status!=='yes')flag('同一 1-Y 标准式，原山脉复核超限',false);
+   else flag('标准式与生成路径已复核',true);
+ }
+ const tabs=r=>[['proof','两端对照'],['search','定位过程',r.stats.rounds],['path','复核']];
+ function show(key,r){
+   if(key==='proof'){
+     record(1,'1-Y 标准式',r.from==='1-Y'?(r.standard?'输入已经标准。':'先对输入进行 1-Y 标准化。'):'在继承祖先关系的 1-Y 中标准化。',r.one);
+     record(2,'ω-Y 标准式',r.omega===r.one?'两端在这里有相同的写法。':'严格位于 ω-Y 标准式 (1,4) 之前。',r.omega);
+     if(!r.standard)note('原输入为非标准式。反向转换得到来源一侧的标准式 '+r.sourceForm+'。');
+   }else if(key==='search'){
+     const w=r.omega.split(',');
+     for(const [i,v] of r.history.entries()){
+       const out=v.take?w.slice(0,v.take).join(','):'∅';
+       if(v.kind==='read')record(i+1,'展平并读成 1-Y','按各列已经跨过的 ω 行记录层号，再用 1-Y 算法标准化。',r.one);
+       else if(v.kind==='same')record(i+1,'共同初段','目标本身就是两边的标准式，直接取原序列。',out);
+       else if(v.kind==='seed')record(i+1,'确定起始前缀','从 ω-Y 的 (1,4) 复制 '+(v.take-1)+' 份，所得前缀在 1-Y 中对应 (1,'+v.seed+')。',out);
+       else record(i+1,'第 '+v.take+' 项取 '+v.digit,'允许上界为 '+v.limit+'，用 1-Y 字典序比较 '+v.probes+' 次。'+(v.exact?'已命中目标。':''),out);
+     }
+     if(r.stats.rounds>r.history.length)note('仅显示最先的 '+r.history.length+' 段。');
+   }else{
+     record(1,'两种祖先表','逐列换算后，祖先关系与 1-Y 直接重建的表一致。各列跨过的 ω 行数如下。',r.heights.join(',')||'∅');
+     record(2,'回读 1-Y','把 ω-Y 标准式作为低行序列交给 1-Y 标准化器，经过 '+r.readSteps+' 次改写后与目标逐项相同。',r.rankImage);
+     if(!r.verification){note(busy?'正在复算生成路径…':'本次山脉复算已停止。');return}
+     const v=r.verification;
+     record(3,'ω-Y 原生生成路径',v.output.status==='yes'?'从种子 '+r.path.seed+' 出发，复算了 '+r.path.rounds.length+' 轮复制，终点与 ω-Y 标准式相同。':v.output.reason,r.omega);
+     if(v.matched)record(4,'共同低行序列的展开','以同一个 ω-Y 标准式为数值输入，两种原山脉程序复制 '+(v.matched===2?'1 份、2 份':'1 份')+' 时分别得到相同的数列。');
+     if(v.input.status==='limit')note('原始输入的独立复核超限。');
+   }
+ }
+ return {examples:cases[from],setup,swap,mode:()=>from,summary,tabs,show};
+})();
+
+'use strict';
+const $=id=>document.getElementById(id);
+let busy=false,worker=null,toastTimer,rows=[],focused=0,tab='proof',list=false;
+const config=globalThis.converterConfig||null;
+const examples=config?config.examples:[
+ ['1,4,5,10,4','回投与保留'],['1,3,10,38','合并虚拟副本'],['1,2,5,7','向上取整'],['1,4,20,129,140','含分列的例子'],['1,3,10,29,36','原式已经标准'],
+ ['1,4,5,8,18,26,21,31,40,69','对照快捷改写和最短周期，查看补末孩子','both']
+];
+const engineURL=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
+const word=(tag,value='',cls='')=>{
+ const z=document.createElement(tag);z.textContent=value;
+ if(cls)z.className=cls;return z;
+};
+function notify(v){
+ clearTimeout(toastTimer);$('toast').textContent=v;$('toast').hidden=false;
+ toastTimer=setTimeout(()=>$('toast').hidden=true,2050);
+}
+function msg(s){$('progress').hidden=!s;$('progress').textContent=s}
+function buttons(on){
+ busy=on;
+ $('go').classList.toggle('cancel',on);
+ $('goLabel').textContent=on?'停止':config?'转换':'标准化';
+ $('go').querySelector('use').setAttribute('href',on?'#cross':'#arrow');
+ $('input').setAttribute('aria-busy',String(on));
+}
+function stop(){
+ if(worker){worker.terminate();worker=null}
+ buttons(false);msg('');
+}
+function preset(s){
+ reset();$('input').value=s;grow();run();
+}
+function grow(){
+ const t=$('input');t.style.height='';
+ const base=t.getBoundingClientRect().height;
+ if(t.scrollHeight>base)t.style.height=Math.min(t.scrollHeight+4,245)+'px';
+}
+function reset(){
+ stop();rows=[];list=false;tab='proof';focused=0;
+ $('answer').textContent='输入序列后即可计算。';
+ $('state').textContent='';$('target').dataset.state='blank';
+ $('answer').className='';$('check').textContent='';$('metrics').replaceChildren();
+ $('detail').hidden=true;$('copyBtn').disabled=$('reuse').disabled=true;
+}
+function appendFact(s){$('metrics').append(word('span',s))}
+function flag(s,ok){
+ const c=$('check');c.className=ok?'':'limit';
+ c.replaceChildren();
+ if(ok){
+  const svg=$('copyBtn').querySelector('svg').cloneNode(true);
+  svg.firstElementChild.setAttribute('href','#tick');c.append(svg);
+ }
+ c.append(s);
+}
+function draw(){
+ $('metrics').replaceChildren();$('check').replaceChildren();
+ $('copyBtn').disabled=$('reuse').disabled=true;$('detail').hidden=true;
+ $('target').dataset.state='ok';$('state').textContent='';
+ const out=$('answer'),r=rows[focused];
+ out.className='';
+ if(list){
+   out.className='many';
+   out.textContent=rows.map((v,i)=>v.error||v.outside?'第 '+(i+1)+' 行 · '+(v.error||v.notice):v.output).join('\n');
+   const count=rows.filter(v=>!v.error&&!v.outside).length;
+   const outside=rows.filter(v=>v.outside).length;
+   $('state').textContent='批量结果';
+   appendFact(count+' 行完成');if(outside)appendFact(outside+' 行超出对应范围');
+   if(!outside||count+outside<rows.length)appendFact((rows.length-count-outside)+' 行未完成');
+   if(!config&&$('policy').value==='both')appendFact(rows.filter(v=>v.comparison?.status==='same').length+' 行两路一致');
+   if(count!==rows.length)flag('请在下方查看每行详情',false);
+   else $('copyBtn').disabled=$('reuse').disabled=false;
+ }else if(r?.outside){
+   $('target').dataset.state='outside';out.textContent=r.notice;
+   appendFact('标准代表 ≥ 1,4');appendFact('可导出记录供 Lean 复核');
+ }else if(!r||r.error){
+   out.textContent=r?.error||'本次计算没有产生结果。';
+   $('target').dataset.state='error';if(rows.length<=1)return;
+ }else{
+   out.textContent=r.output;
+   $('copyBtn').disabled=$('reuse').disabled=false;
+   if(config)config.summary(r);
+   else{
+     $('state').textContent=r.standard?'输入已标准':'已改写';
+     appendFact(r.length+' 项');
+     if(r.comparison?.status==='same'){
+       appendFact('两路结果一致');appendFact('快捷 '+r.steps+' 步');appendFact('最短周期 '+r.comparison.steps+' 步');
+     }else{
+       appendFact(r.steps+' 次改写');appendFact(r.stats.split+' 次分列');
+       if(r.comparison)appendFact('仅一路完成');
+     }
+     if(!r.verification)flag(busy?'正用原山脉复核':'复核已停止',false);
+     else{
+       const {input,output}=r.verification;
+       if(output.status!=='yes')flag('输出路径复核超限',false);
+       else if(input.status==='limit')flag('输出路径已复核，输入复核超限',false);
+       else flag('原山脉复核通过',true);
+     }
+   }
+ }
+ $('detail').hidden=false;details();
+}
+function record(n,title,description='',content='',badges=[]){
+ const a=word('article','','entry'),box=word('div'),line=word('div','','recordTop');
+ a.append(word('span',String(n),'number'),box);
+ line.append(word('h3',title));
+ for(const v of badges)line.append(word('span',v));
+ box.append(line);
+ if(description)box.append(word('p',description));
+ if(content)box.append(word('code',content));
+ $('panel').append(a);return box;
+}
+function note(s){$('panel').append(word('p',s,'note'))}
+function details(){
+ const r=rows[focused],tabs=[];
+ if(rows.length>1)tabs.push(['batch','批量结果',rows.length]);
+ if(r?.outside)tabs.push(['outside','对应范围']);
+ else if(r&&!r.error){
+   if(config)tabs.push(...config.tabs(r));
+   else{
+     const dual=r.comparison?.status==='same';
+     tabs.push(['proof',dual?'快捷改写':'改写记录',r.steps]);
+     if(dual)tabs.push(['core','最短周期',r.comparison.steps]);
+     tabs.push(['path','生成路径',r.path.rounds.length],['native','独立复核']);
+   }
+ }
+ if(!tabs.some(v=>v[0]===tab))tab=tabs[0][0];
+ const wrap=$('tabs');wrap.replaceChildren();$('panel').replaceChildren();
+ for(const [key,label,num] of tabs){
+   const b=word('button',label);
+   if(num!==undefined)b.append(word('b',num));
+   b.dataset.key=key;b.setAttribute('role','tab');
+   b.setAttribute('aria-selected',String(tab===key));b.setAttribute('aria-controls','panel');
+   b.onclick=()=>{tab=key;list=tab==='batch';draw()};
+   wrap.append(b);
+ }
+ if(tab==='batch'){
+   for(const [i,v] of rows.entries()){
+     const a=record(i+1,v.outside?'超出对应范围':v.error?'未得到结果':v.input,v.error||v.notice||'',v.error||v.outside?v.input:v.output);
+     if(v.error){a.querySelector('p').classList.add('bad');continue}
+     const b=word('button','查看第 '+(i+1)+' 行详情','choose');
+     b.onclick=()=>{focused=i;list=false;tab='proof';draw();$('target').scrollIntoView({block:'start'})};a.append(b);
+   }
+   return;
+ }
+ if(rows.length>1)note('正在查看第 '+(focused+1)+' 行。通过“批量结果”切换行。');
+ if(tab==='outside'){
+   record(1,'ω-Y 输入','该式的展开秩至少是 ω-Y 的 (1,4) 的秩。这个端点和更高的式都没有同秩的 1-Y 式。',r.input);
+   return note('换成标准式也不会改变可译性。导出的 JSON 会把这一行标为越界，Lean 能独立核对该结论。');
+ }
+ if(config)return config.show(tab,r);
+ if(r.comparison?.status==='incomplete')
+    note((r.comparison.missing==='core'?'最短周期':'快捷改写')+'未完成，显示另一路的结果。'+r.comparison.reason);
+ if(tab==='proof'||tab==='core'){
+   const plan=tab==='core'?r.comparison:r;
+   if(!plan.steps)return note('原式能从标准种子生成，无需改写。点击“生成路径”查看具体过程。');
+   const titles={fold:'收回虚拟副本',direct:'向前投影',sibling:'消去独立兄弟段',cap:'跨块取后继',bridge:'跨块并补行',lift:'向上取整'};
+   if(r.comparison?.status==='same')note(tab==='core'?'从第一个失配处选择最短周期，需要时在末尾补一个孩子。两路所得标准式相同。':'优先收回完整虚拟副本或处理符合条件的较后失配。点击“最短周期”可对照另一路。');
+   for(const v of plan.history){
+     const labels=['周期 '+v.period];if(v.split)labels.push('在第 '+v.split.at+' 列分列');
+     if(v.relative)labels.push('较后失配');if(v.keep)labels.push('保留后段');if(v.spacer)labels.push('补末孩子');
+     const desc=v.kind==='fold'?'末段与虚拟复制逐列相同，收回至第 '+v.f+' 列。':
+       '第 '+v.x+' 列越界，根在第 '+v.a+' 列。第 '+v.f+' 列最先改变。';
+     const box=record(v.step,titles[v.kind]||v.kind,desc,v.result,labels);
+     const d=word('details');
+     d.append(word('summary','列与地址'),word('p','控制地址 '+v.key+'，块首在第 '+v.v+' 列，长度从 '+v.before+' 变为 '+v.after+'。'+(v.split?'分列覆盖到旧表第 '+v.split.through+' 列，使用地址 '+v.split.key+'。':'')));
+     box.append(d);
+   }
+   if(plan.history.length<plan.steps)note('共 '+plan.steps+' 步。这里只保留最先的 '+plan.history.length+' 步。');
+ }else if(tab==='path'){
+   const p=r.path;
+   note('从标准种子 '+p.seed+' 出发。'+(p.deletions?'删除末尾 '+p.deletions+' 项即可。':'每次减一均指复制一份再截到原长度。'));
+   p.rounds.forEach((v,i)=>{
+      const parts=['第 '+v.column+' 列为末列，坏根在第 '+v.root+' 列'];
+      if(v.trim)parts.push('删去末尾 '+v.trim+' 项');
+      if(v.lowerings!=='0')parts.push('将末项从 '+v.from+' 减至 '+v.to);
+      const s=r.output.split(',').slice(0,v.take-1).concat(v.to).join(',');
+      record(i+1,'复制 '+v.copies+' 份',parts.join('，')+'。',s);
+   });
+ }else if(tab==='native'){
+   if(!r.verification)return note(busy?'原始山脉正在复算。':'已停止复算。');
+   const {input:u,output:v}=r.verification;
+   record(1,'输入的标准性',u.status==='limit'?u.reason:
+       u.status==='yes'?'已独立找到一条从标准种子到输入的路径。':'在第 '+u.at+' 列，允许值为 '+u.expected+'，输入为 '+u.found+'，不能从标准种子生成。',r.input);
+   record(2,'输出的可达性',v.status==='limit'?v.reason:
+       '按生成记录从种子逐次展开，原山脉复算了 '+v.calls+' 轮复制，所得终点等于输出。',r.output);
+   note('两项复核独立于改写算法，检验的是标准性与可达性。');
+ }
+}
+function startError(message){
+ stop();rows=[{error:message}];list=false;draw();
+}
+function run(){
+ if(busy){
+   stop();if(rows.length){list=rows.length>1;if(list)tab='batch';draw();msg('计算已停止，保留已完成的记录。')}
+   else{reset();$('answer').textContent='计算已停止。'}return;
+ }
+ const items=$('input').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ reset();if(!items.length){$('input').focus();return startError('请输入以 1 开头的序列。空式请写 ∅。')}
+ if(items.length>200)return startError('每批最多 200 行。');
+ if(items.some(s=>s.length>100000))return startError('单行超过 100,000 字符。');
+ buttons(true);
+ $('answer').textContent=items.length>1?'准备计算 '+items.length+' 行。':'正在计算…';
+ const onError=e=>{if(worker===w)startError(e.message||'计算进程意外停止，请检查浏览器是否允许离线 Worker。')};
+ let w;
+ try{worker=w=new Worker(engineURL)}catch(e){startError(e.message);return}
+ w.onmessage=({data})=>{
+   if(worker!==w)return;
+   const {type,i,r}=data;
+   if(type==='progress'){msg(data.message||'第 '+(i+1)+' 行，已改写 '+data.steps+' 步，当前 '+data.columns+' 列。');return}
+   if(type==='preview'){rows[i]=r;draw();return}
+   if(type==='row'){rows[i]=r;if(items.length>1)msg('已完成 '+rows.length+' / '+items.length+' 行');return}
+   if(type==='done'){
+     stop();list=rows.length>1;
+     if(list){tab='batch';focused=Math.max(0,rows.findIndex(r=>!r.error))}
+     draw();
+   }
+ };
+ w.onerror=onError;
+ w.postMessage({items,mode:config?config.mode():$('policy').value});
+}
+async function copy(text){
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true}}catch{}
+ const t=word('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0;pointer-events:none';document.body.append(t);
+ try{t.select();return document.execCommand('copy')}catch{return false}finally{t.remove()}
+}
+$('copyBtn').onclick=async()=>{
+ const value=$('answer').textContent;
+ if(await copy(value))notify('已复制');
+ else{
+   const sel=getSelection(),range=document.createRange();range.selectNodeContents($('answer'));
+   sel.removeAllRanges();sel.addRange(range);notify('已选中结果，请手动复制。');
+ }
+};
+$('reuse').onclick=()=>{
+ const s=$('answer').textContent;
+ if(config)config.swap();preset(s);
+};
+$('export').onclick=()=>{
+ const body={format:config?'1Y-omegaY-conversion-v1':'omega-Y-normalization-v1',rule:'weak magma',
+  mode:config?config.mode():$('policy').value,records:rows};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)+'\n'],{type:'application/json'}));
+ a.download=config?'1Y-omegaY-conversion.json':'omega-Y-normalization.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('clear').onclick=()=>{reset();$('input').value='';grow();$('input').focus()};
+$('input').oninput=()=>{reset();grow()};
+$('input').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!busy){e.preventDefault();run()}
+};
+$('go').onclick=run;$('helpBtn').onclick=()=>$('guide').showModal();
+$('guideClose').onclick=()=>$('guide').close();
+$('guide').onclick=e=>{if(e.target===$('guide')){
+ const p=e.target.getBoundingClientRect();
+ if(e.clientX<p.x||e.clientY<p.y||e.clientX>p.right||e.clientY>p.bottom)e.target.close()
+}};
+function samples(items){
+ const target=$('samples');target.replaceChildren(word('span','示例'));
+ for(const [s,title,mode] of items){
+   const b=word('button',s,'chip');b.title=title;b.onclick=()=>{if(!config&&mode)$('policy').value=mode;preset(s)};
+   target.append(b);
+ }
+}
+samples(examples);
+if(config)config.setup();
+else $('policy').onchange=()=>{reset();if($('input').value.trim())run()};
+grow();run();
+</script>
+</body>
+</html>

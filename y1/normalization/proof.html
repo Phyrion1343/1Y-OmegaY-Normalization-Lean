@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="带轮廓提升的 1-Y 系统。任意合法式的标准代表存在唯一、保秩与计算终止证明。">
+<title>1-Y 标准化 · 证明手册</title>
+<style>/* MATH */</style>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#overview" aria-label="返回总览">
+      <svg viewBox="0 0 46 40" width="40" height="36" aria-hidden="true">
+        <path d="M4 33 22 18v15L40 18v15" stroke="#196051" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M22 18 40 3v15" stroke="#be6323" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+        <g fill="#14483d"><circle cx="4" cy="33" r="2.9"/><circle cx="22" cy="33" r="2.9"/><circle cx="40" cy="33" r="2.9"/><circle cx="22" cy="18" r="2.9"/><circle cx="40" cy="18" r="2.9"/></g>
+        <circle cx="40" cy="3" r="2.9" fill="#be6323"/>
+      </svg>
+      <strong>1-Y 标准化</strong><span>证明手册</span>
+    </a>
+    <nav class="tools">
+      <button id="menu">目录</button>
+      <button id="finder">查找 <kbd>/</kbd></button>
+      <button id="sources">源码</button>
+      <button id="print">打印全文</button>
+      <a class="open" href="1-Y标准化器.html" target="_blank" rel="noopener">标准化器 ↗</a>
+    </nav>
+  </div>
+  <div id="meter"></div>
+</header>
+<div class="wrap">
+  <aside><nav id="chapters" aria-label="章节"><!-- NAV --></nav></aside>
+  <main>
+    <!-- CHAPTERS -->
+    <footer>
+      <p>1-Y 标准化 · Lean 4.33.1</p>
+      <p>章节与所引源码均已内嵌。计算器请与本文件放在同一目录。网页计算由 JavaScript 完成，形式化证明见 Lean 源文件。</p>
+      <details><summary>公式排版 · KaTeX</summary><pre><!-- LICENSE --></pre></details>
+    </footer>
+  </main>
+</div>
+<dialog id="toc" aria-labelledby="tocTitle">
+  <div class="row"><h2 id="tocTitle">目录</h2><button class="x" aria-label="关闭">×</button></div>
+  <nav id="compact"></nav>
+  <a class="go" href="1-Y标准化器.html" target="_blank" rel="noopener">打开标准化器 ↗</a>
+</dialog>
+<dialog id="find" aria-labelledby="findTitle">
+  <div class="row"><h2 id="findTitle">检索证明</h2><button class="x" aria-label="关闭">×</button></div>
+  <input type="search" id="query" autocomplete="off" placeholder="查找正文或模块名，如“首差列”或“Rank.lean”" aria-label="查询正文或源码">
+  <div id="hitCount" role="status"></div><div id="matches"></div>
+</dialog>
+<dialog id="code" aria-labelledby="codeTitle">
+  <div class="row"><h2 id="codeTitle">源码</h2><button class="x" aria-label="关闭">×</button></div>
+  <div class="codeTools">
+    <select id="fileList" aria-label="选择源文件"></select>
+    <input id="lineQuery" type="search" autocomplete="off" placeholder="在文件内查找" aria-label="在文件内查找">
+    <button id="nextHit">下一处</button>
+    <button id="saveSource">保存文件</button>
+  </div>
+  <div id="filePath"></div>
+  <pre id="listing" tabindex="0"></pre>
+</dialog>
+<script type="application/json" id="data">/* DATA */</script>
+<script>/* UI */</script>
+</body>
+</html>
